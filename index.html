@@ -110,6 +110,62 @@
   .np{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.66rem;font-weight:600;color:#9a3412;background:#fff1e6;border:1px solid #fed7aa;vertical-align:middle;white-space:nowrap}
   tr.notpref td{background:#fbfaf8;color:#8a8f98}
   tr.notpref .name{font-weight:500}
+  /* ---------- Mobile: list of cards, map on demand ---------- */
+  #cards,.msort,.mtoggle,.pdone{display:none}
+  .pc{padding:14px 14px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .pc.nopref{background:#fbfaf8}
+  .pc.nopref .pc-title,.pc.nopref .pc-score b{color:#8a8f98}
+  .pc-top{display:flex;gap:10px;align-items:flex-start}
+  .pc-rank{flex:none;width:28px;height:28px;border-radius:50%;background:#e6f4f1;color:var(--acc);font-weight:700;font-size:.8rem;display:grid;place-items:center}
+  .pc-head{flex:1;min-width:0}
+  .pc-title{font-weight:650;font-size:1.02rem;line-height:1.25;border:0;background:none;padding:0;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer}
+  .pc-where{font-size:.78rem;color:var(--mute);margin-top:1px;overflow-wrap:anywhere}
+  .pc-score{flex:none;text-align:right;line-height:1.1}
+  .pc-score b{display:block;font-size:1.15rem;color:var(--acc);font-variant-numeric:tabular-nums}
+  .pc-score small{font-size:.66rem;color:var(--mute)}
+  .pc-body{margin-left:38px}
+  .pc-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:.78rem}
+  .fact{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:#f1f2ef;white-space:nowrap}
+  .fact.warn{background:#fff4e5;color:#9a3412}
+  .pc-desc{margin-top:8px;color:#4b5563;font-size:.86rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pc-meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+  .m{font-size:.68rem;color:var(--mute)}
+  .m b{display:block;font-size:.86rem;color:var(--ink);font-variant-numeric:tabular-nums}
+  .m i{display:block;height:4px;border-radius:2px;background:#e5e7e3;margin-top:3px;overflow:hidden}
+  .m i::after{content:"";display:block;height:100%;width:var(--w);background:var(--acc)}
+  .pc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:9px;font-size:.78rem;color:var(--mute)}
+  .pc-meta a{font-weight:600}
+  .pc-acts{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:11px}
+  .pc-acts a{min-height:42px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600;font-size:.86rem;color:var(--acc);background:#fff}
+  .pc-acts a.go{background:var(--acc);border-color:var(--acc);color:#fff}
+  @media(max-width:720px){
+    header{padding:14px 14px 2px}
+    h1{font-size:1.25rem}
+    .sub{font-size:.8rem}
+    .wrap{padding:8px 0 90px;gap:0;grid-template-columns:minmax(0,1fr)}
+    .wrap>*,.sticky,.toolbar,.clusterbar,.cpills{min-width:0;max-width:100%}
+    .wrap>.card{border-radius:0;border-left:0;border-right:0}
+    .wrap>.card:last-child{overflow:visible}
+    body:not(.show-map) .wrap>.card:first-child{display:none}
+    body.show-map .wrap>.card:last-child{display:none}
+    #map{height:calc(100vh - 140px);height:calc(100dvh - 140px)}
+    .sticky{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 1px 0 var(--line)}
+    .toolbar{padding:8px 10px;gap:6px}
+    .toolbar input[type=search]{flex:1 1 100%;max-width:none;font-size:16px;padding:9px 12px}
+    .tbtn,.msort select{min-height:40px;font-size:.9rem}
+    .msort{display:flex;align-items:center;flex:1 1 auto}
+    .msort select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:inherit}
+    .stat{flex:1 1 100%;margin:0;font-size:.74rem}
+    .pop{z-index:1100;position:fixed;left:0;right:0;bottom:0;top:auto;min-width:0;max-height:78vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px 24px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+    .pop select,.pop input{font-size:16px}
+    body:has(.pop:not(.hidden)) .mtoggle{display:none}
+    .pdone{display:block;width:100%;margin-top:14px;min-height:44px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:600 1rem system-ui,sans-serif;cursor:pointer}
+    .factor{grid-template-columns:22px 1fr 1fr 26px;padding:8px 2px}
+    .tablewrap{max-height:none;min-height:0;overflow:visible}
+    .tablewrap table{display:none}
+    #cards{display:block}
+    .mtoggle{display:flex;align-items:center;gap:6px;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1000;border:0;border-radius:999px;padding:12px 22px;background:#1f2328;color:#fff;font:600 .95rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+  }
 </style>
 </head>
 <body>
@@ -129,6 +185,7 @@
   </div>
 
   <div class="card">
+    <div class="sticky">
     <div class="toolbar">
       <input type="search" id="q" placeholder="Search name / area…">
 
@@ -143,6 +200,7 @@
             <span>Walking</span><select id="walkf"><option value="">Any</option><option value="0-1">Little walking (drive-up / short)</option><option value="0-2">Up to moderate</option><option value="2-3">Moderate &amp; treks</option><option value="3-3">Treks only</option></select>
             <span></span><label class="chk"><input type="checkbox" id="inseason"> In season only (Dec)</label>
           </div>
+          <button class="pdone" type="button">Done</button>
         </div>
       </div>
 
@@ -162,9 +220,18 @@
               <option value="famous">Most famous</option>
             </select>
           </div>
+          <button class="pdone" type="button">Done</button>
         </div>
       </div>
 
+      <label class="msort"><select id="msort" aria-label="Sort by">
+        <option value="rank">Sort: Best match</option>
+        <option value="road">Sort: Nearest</option>
+        <option value="hrs">Sort: Shortest outing</option>
+        <option value="v">Sort: Best views</option>
+        <option value="p">Sort: Most popular</option>
+        <option value="s">Sort: Safest</option>
+      </select></label>
       <button class="tbtn ghost" id="reset" title="Reset filters and ranking">↺ Reset</button>
       <span class="stat" id="stat"></span>
     </div>
@@ -172,6 +239,7 @@
       <span class="cbl">Trip cluster</span>
       <div class="cpills" id="cpills"></div>
       <input type="hidden" id="cluster" value="">
+    </div>
     </div>
     <div class="chips" id="summary"></div>
     <div class="tablewrap">
@@ -194,6 +262,7 @@
         </tr></thead>
         <tbody id="tb"></tbody>
       </table>
+      <div id="cards" aria-label="Places"></div>
     </div>
     <div id="routes" class="routes"></div>
     <div class="note">* Road km is the Google Maps driving distance from Mathili (fastest route). All ratings are 1–10 estimates.
@@ -204,6 +273,7 @@
   </div>
 </div>
 
+<button class="mtoggle" id="mtoggle" type="button">Map</button>
 <script>
 const ORIGIN = {lat:18.5519, lon:82.2061, name:"Mathili", query:"Mathili, Odisha 764044"};   // verified on Google Maps
 // Exact names as Google Maps knows them (checked one by one), used for all Maps / Directions / route links
@@ -571,6 +641,20 @@ const CLUSTERS=[...new Set(PLACES.map(p=>p.cl))].sort((a,b)=>
 const TRAVEL_MONTH=12;   // December trip: season fit is scored for this month
 
 function safeTxt(s){ return s>=8?'<span style="color:#15803d">● Good</span>':s>=6?'<span style="color:#b45309">● Remote</span>':'<span style="color:#b91c1c">● Check advisory</span>'; }
+function cardHTML(pl){
+  const meter=(l,v)=>`<div class="m">${l}<b>${v}</b><i style="--w:${v*10}%"></i></div>`;
+  return `<article class="pc${pl.np?' nopref':''}">
+    <div class="pc-top"><span class="pc-rank">${pl.rank}</span>
+      <div class="pc-head"><button class="pc-title name" data-id="${pl.id}">${pl.n}</button><div class="pc-where">${pl.dist}, ${ST[pl.st]}${pl.np?' · <span class="np">Not preferred</span>':''}</div></div>
+      <div class="pc-score"><b>${pl.score.toFixed(1)}</b><small>score</small></div></div>
+    <div class="pc-body">
+      <div class="pc-facts"><span class="tag" style="background:${CATS[pl.c].color}">${CATS[pl.c].label}</span><span class="fact${pl.road>150?' warn':''}">${pl.road} km</span><span class="fact">${timeLabel(pl.hrs)} · ~${pl.hrs} h</span><span class="walk w${pl.walk}">${WALK_LBL[pl.walk]}</span></div>
+      <div class="pc-desc">${pl.desc}${pl.walk>=2?' '+pl.walkNote+'.':''}</div>
+      <div class="pc-meters">${meter('Views',pl.v)}${meter('Popular',pl.p)}${meter('Unique',pl.u)}${meter('Safety',pl.s)}</div>
+      <div class="pc-meta"><span>${safeTxt(pl.s)}</span><span>Winter: ${crowdTxt(pl.cr)}</span><a href="#" class="clink" data-cl="${pl.cl}">${pl.cl}</a></div>
+      <div class="pc-acts"><a class="go" href="${pl.dir}" target="_blank">Directions</a><a href="${pl.maps}" target="_blank">Maps</a><a href="${pl.img}" target="_blank">Photos</a></div>
+    </div></article>`;
+}
 function crowdTxt(c){ return c<=3?'Quiet':c<=6?'Moderate':'Busy'; }
 function seasonFit(pl,m){
   if(pl.se.includes(m)) return 10;
@@ -800,6 +884,8 @@ function render(){
       <td><span class="score">${pl.score.toFixed(1)}</span><br><span class="bar" style="width:${pl.score*5}px"></span></td>
       <td class="links"><a href="${pl.maps}" target="_blank">Maps</a><a href="${pl.dir}" target="_blank">Directions</a></td>
     </tr>`).join('');
+  $('cards').innerHTML=rows.map(cardHTML).join('');
+  $('msort').value=['rank','road','hrs','v','p','s'].includes(sortKey)?sortKey:'rank';
   const within=rows.filter(r=>r.road<=150).length;
   $('stat').textContent=`${rows.length} shown · ${within} within 150 km`;
   saveSettings();
@@ -835,6 +921,18 @@ $('cpills').addEventListener('click',e=>{
   const b=e.target.closest('.cpill'); if(!b) return;
   $('cluster').value=b.dataset.cl; render(); zoomCluster();
   b.scrollIntoView&&$('cpills').querySelector('.cpill.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+});
+function setMapView(on){ document.body.classList.toggle('show-map',on); $('mtoggle').textContent=on?'List':'Map'; if(on) setTimeout(()=>map.invalidateSize(),50); else window.scrollTo({top:0}); }
+document.querySelectorAll('.pdone').forEach(b=>b.addEventListener('click',closePops));
+$('mtoggle').addEventListener('click',()=>setMapView(!document.body.classList.contains('show-map')));
+$('msort').addEventListener('input',()=>{ const k=$('msort').value; sortKey=k; sortDir=['v','p','s'].includes(k)?-1:1; render(); });
+$('cards').addEventListener('click',e=>{
+  const c=e.target.closest('.clink');
+  if(c){ e.preventDefault(); $('cluster').value=c.dataset.cl; render(); zoomCluster(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const el=e.target.closest('.name'); if(!el) return;
+  const pl=PLACES[+el.dataset.id];
+  setMapView(true);
+  setTimeout(()=>{ map.flyTo([pl.lat,pl.lon],11,{duration:.8}); markers[pl.id].openPopup(); },120);
 });
 $('tb').addEventListener('click',e=>{
   const c=e.target.closest('.clink');
