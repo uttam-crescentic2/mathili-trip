@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tourist places around Mahendragiri</title>
+<meta name="description" content="Trip planner for 40 tourist places around Mahendragiri (Gajapati, Odisha), ranked by popularity, views, safety, uniqueness and season, with a map, trip clusters, one-day Google Maps routes and fuel costs.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--mute:#667085;--line:#e4e2dc;--acc:#0f766e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:20px 24px 8px}
+  h1{margin:0 0 4px;font-size:1.5rem}
+  .sub{color:var(--mute);font-size:.9rem;max-width:1100px;line-height:1.45}
+  .wrap{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,2.6fr);gap:16px;padding:12px 24px 24px}
+  @media(max-width:1100px){.wrap{grid-template-columns:1fr} #map{height:420px;min-height:0}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  #map{height:calc(100vh - 230px);min-height:460px;background:#e8efe9}
+  .home-pin span{display:block;width:18px;height:18px;border-radius:50%;background:#dc2626;border:3px solid #fff;box-shadow:0 0 0 2px #dc2626}
+  .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-size:.85rem}
+  .controls label{display:flex;align-items:center;gap:6px;color:var(--mute)}
+  .controls input[type=search],.controls select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .controls input[type=range]{width:90px}
+  .tablewrap{max-height:calc(100vh - 200px);min-height:420px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th{position:sticky;top:0;background:#faf9f6;text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+  th:hover{color:var(--acc)}
+  td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#f2fbf9}
+  .rank{font-weight:700;color:var(--acc);text-align:right}
+  .name{font-weight:600;cursor:pointer}
+  .name:hover{text-decoration:underline}
+  .nrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+  .ph{font-size:.72rem;white-space:nowrap;text-decoration:none;padding:0 6px;border:1px solid #cfe7e2;border-radius:999px;background:#f2fbf9}
+  .ph:hover{background:#e6f4f1;border-color:var(--acc)}
+  .desc{color:var(--mute);font-size:.78rem;margin-top:2px}
+  .tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.72rem;color:#fff;white-space:nowrap}
+  .bar{display:inline-block;height:6px;border-radius:3px;background:var(--acc);vertical-align:middle}
+  .score{font-variant-numeric:tabular-nums;font-weight:600}
+  a{color:var(--acc)}
+  .links a{display:block;white-space:nowrap}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--line);font-size:.75rem}
+  .note{font-size:.78rem;color:var(--mute);padding:10px 14px;border-top:1px solid var(--line);line-height:1.45}
+  .stat{font-size:.8rem;color:var(--mute);margin-left:auto}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.82rem;position:relative;z-index:20}
+  .toolbar input[type=search]{flex:1 1 180px;max-width:260px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .toolbar select,.pop select{padding:5px 6px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  .tlabel{display:flex;align-items:center;gap:5px;color:var(--mute)}
+  .tbtn{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink);white-space:nowrap}
+  .tbtn:hover{border-color:var(--acc);color:var(--acc)}
+  .tbtn[aria-expanded="true"]{background:#e6f4f1;border-color:#9fd3c9}
+  .tbtn.ghost{border-color:transparent;color:var(--mute)}
+  .badge{display:inline-block;min-width:17px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font-size:.68rem;text-align:center}
+  .badge:empty{display:none}
+  .pop-wrap{position:relative}
+  .pop{position:absolute;top:calc(100% + 6px);left:0;z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:12px 14px;min-width:300px}
+  .pop.hidden{display:none}
+  .pgrid{display:grid;grid-template-columns:auto 1fr;gap:9px 12px;align-items:center;color:var(--mute)}
+  .pgrid select{width:100%}
+  .rng{display:flex;align-items:center;gap:8px}
+  .rng input{flex:1}
+  .rng b,.factor b{min-width:22px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+  .fin{display:flex;align-items:center;gap:6px;color:var(--mute)}
+  .fin input{width:76px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink)}
+  .fuel b{font-variant-numeric:tabular-nums}
+  .rt-fuel{color:#0f5f58;font-weight:600}
+  .chk{display:flex;align-items:center;gap:6px;color:var(--ink)}
+  .phint{font-size:.72rem;color:var(--mute);margin-bottom:6px}
+  .factors{display:flex;flex-direction:column;gap:2px}
+  .factor{display:grid;grid-template-columns:18px 105px 1fr 22px;align-items:center;gap:6px;padding:4px 2px;border-radius:6px;color:var(--ink);cursor:pointer}
+  .factor:hover{background:#f5f7f6}
+  .factor.off{opacity:.45}
+  .prow{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--mute)}
+  .prow select{flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;padding:5px 10px;border-bottom:1px solid var(--line);font-size:.74rem;background:#faf9f6}
+  .chips:empty{display:none}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:1px 4px 1px 9px;border-radius:999px;background:#e6f4f1;color:#0f5f58}
+  .chip button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:.85rem;line-height:1;padding:0 3px}
+  .chip button:hover{color:#b91c1c}
+  .chip.warn{background:#fdecec;color:#b91c1c;padding-right:9px}
+  th{z-index:2}
+  .walk{display:inline-block;padding:0 7px;border-radius:999px;font-size:.7rem;white-space:nowrap;border:1px solid}
+  .walk.w0{color:#475569;border-color:#e2e8f0;background:#f8fafc}
+  .walk.w1{color:#166534;border-color:#bbf7d0;background:#f0fdf4}
+  .walk.w2{color:#9a3412;border-color:#fed7aa;background:#fff7ed}
+  .walk.w3{color:#fff;border-color:#b91c1c;background:#dc2626;font-weight:600}
+  .clusterbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:.76rem;background:#fff}
+  .cbl{color:var(--mute);white-space:nowrap}
+  .cbl small{display:none}
+  .cpills{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  .cpill{flex:0 0 auto;font:inherit;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .cpill:hover{border-color:var(--acc);color:var(--acc)}
+  .cpill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .cpill .n{opacity:.65;margin-left:3px}
+  .cpill.empty{opacity:.4}
+  .routes:empty{display:none}
+  .routes{padding:8px 10px;border-top:1px solid var(--line);background:#f7fbfa;font-size:.78rem;display:flex;flex-direction:column;gap:6px}
+  .rt-title{color:var(--ink)}
+  .rt-note{color:var(--mute);font-size:.72rem;margin-left:6px}
+  .route{background:#fff;border:1px solid #d6ebe6;border-radius:10px;padding:7px 10px}
+  .rt-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .rt-meta{color:var(--mute)}
+  .rt-long{color:#b45309;font-weight:600}
+  .rt-go{margin-left:auto;font-weight:600;white-space:nowrap;text-decoration:none;padding:3px 10px;border-radius:999px;background:var(--acc);color:#fff}
+  .rt-go:hover{background:#0b5f58}
+  .rt-stops{margin-top:4px;color:var(--ink);line-height:1.6}
+  .rt-stop{padding:1px 7px;border-radius:999px;background:#eef6f4;white-space:nowrap}
+  .rt-np{background:#fff1e6;color:#9a3412}
+  .rt-rest{color:var(--mute);font-size:.74rem;padding:0 2px}
+  .cpill.np-pill{border-style:dashed;color:#8a8f98;background:#fafafa}
+  .cpill.np-pill.on{background:#8a8f98;border-color:#8a8f98;color:#fff}
+  .csep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 4px}
+  .np{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.66rem;font-weight:600;color:#9a3412;background:#fff1e6;border:1px solid #fed7aa;vertical-align:middle;white-space:nowrap}
+  tr.notpref td{background:#fbfaf8;color:#8a8f98}
+  tr.notpref .name{font-weight:500}
+  /* ---------- Mobile: list of cards, map on demand ---------- */
+  #cards,.msort,.mtoggle,.pdone{display:none}
+  .pc{padding:14px 14px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .pc.nopref{background:#fbfaf8}
+  .pc.nopref .pc-title,.pc.nopref .pc-score b{color:#8a8f98}
+  .pc-top{display:flex;gap:10px;align-items:flex-start}
+  .pc-rank{flex:none;width:28px;height:28px;border-radius:50%;background:#e6f4f1;color:var(--acc);font-weight:700;font-size:.8rem;display:grid;place-items:center}
+  .pc-head{flex:1;min-width:0}
+  .pc-title{font-weight:650;font-size:1.02rem;line-height:1.25;border:0;background:none;padding:0;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer}
+  .pc-where{font-size:.78rem;color:var(--mute);margin-top:1px;overflow-wrap:anywhere}
+  .pc-score{flex:none;text-align:right;line-height:1.1}
+  .pc-score b{display:block;font-size:1.15rem;color:var(--acc);font-variant-numeric:tabular-nums}
+  .pc-score small{font-size:.66rem;color:var(--mute)}
+  .pc-body{margin-left:38px}
+  .pc-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:.78rem}
+  .fact{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:#f1f2ef;white-space:nowrap}
+  .fact.warn{background:#fff4e5;color:#9a3412}
+  .pc-desc{margin-top:8px;color:#4b5563;font-size:.86rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pc-meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+  .m{font-size:.68rem;color:var(--mute)}
+  .m b{display:block;font-size:.86rem;color:var(--ink);font-variant-numeric:tabular-nums}
+  .m i{display:block;height:4px;border-radius:2px;background:#e5e7e3;margin-top:3px;overflow:hidden}
+  .m i::after{content:"";display:block;height:100%;width:var(--w);background:var(--acc)}
+  .pc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:9px;font-size:.78rem;color:var(--mute)}
+  .pc-meta a{font-weight:600}
+  .pc-acts{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:11px}
+  .pc-acts a{min-height:42px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600;font-size:.86rem;color:var(--acc);background:#fff}
+  .pc-acts a.go{background:var(--acc);border-color:var(--acc);color:#fff}
+  @media(max-width:720px){
+    header{padding:14px 14px 2px}
+    h1{font-size:1.25rem}
+    .sub{font-size:.8rem}
+    .wrap{padding:8px 0 90px;gap:0;grid-template-columns:minmax(0,1fr)}
+    .wrap>*,.sticky,.toolbar,.clusterbar,.cpills{min-width:0;max-width:100%}
+    .wrap>.card{border-radius:0;border-left:0;border-right:0}
+    .wrap>.card:last-child{overflow:visible}
+    body:not(.show-map) .wrap>.card:first-child{display:none}
+    body.show-map .wrap>.card:last-child{display:none}
+    #map{height:calc(100vh - 140px);height:calc(100dvh - 140px)}
+    .sticky{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 1px 0 var(--line)}
+    .toolbar{padding:8px 10px;gap:6px}
+    .toolbar input[type=search]{flex:1 1 100%;max-width:none;font-size:16px;padding:9px 12px}
+    .tbtn,.msort select{min-height:40px;font-size:.9rem}
+    .msort{display:flex;align-items:center;flex:1 1 auto}
+    .msort select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:inherit}
+    .stat{flex:1 1 100%;margin:0;font-size:.74rem}
+    .pop{z-index:1100;position:fixed;left:0;right:0;bottom:0;top:auto;min-width:0;max-height:78vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px 24px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+    .pop select,.pop input{font-size:16px}
+    body:has(.pop:not(.hidden)) .mtoggle{display:none}
+    .pdone{display:block;width:100%;margin-top:14px;min-height:44px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:600 1rem system-ui,sans-serif;cursor:pointer}
+    .factor{grid-template-columns:22px 1fr 1fr 26px;padding:8px 2px}
+    .tablewrap{max-height:none;min-height:0;overflow:visible}
+    /* Trip clusters: prominent, and they stay on screen while scrolling */
+    .sticky{display:contents}
+    .toolbar{position:relative;background:#fff;border-bottom:0}
+    .clusterbar{position:sticky;top:0;z-index:30;flex-wrap:wrap;gap:8px;padding:10px 10px 12px;background:#eef8f5;border-top:1px solid #cfe7e2;border-bottom:1px solid #cfe7e2;box-shadow:0 4px 10px -6px rgba(0,0,0,.18)}
+    .cbl{flex:1 1 100%;color:var(--ink);font-weight:700;font-size:.92rem}
+    .cbl small{display:inline;font-weight:400;color:var(--mute);font-size:.78rem}
+    .cpills{flex:1 1 100%;gap:8px;mask-image:linear-gradient(90deg,#000 88%,transparent);padding-bottom:2px;scrollbar-width:none}
+    .cpills::-webkit-scrollbar{display:none}
+    .cpill{min-height:40px;padding:7px 15px;font-size:.9rem;font-weight:600;background:#fff;border-color:#bfe0d9;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+    .cpill.on{box-shadow:0 2px 8px rgba(15,118,110,.35)}
+    .cpill .n{font-weight:400}
+    body:not(.show-map) .wrap>.card:last-child{display:flex;flex-direction:column}
+    #routes{order:1;scroll-margin-top:110px;border-top:0;border-bottom:1px solid var(--line);padding:12px 10px}
+    .tablewrap{order:2}
+    .wrap>.card:last-child>.note{order:3}
+    .tablewrap table{display:none}
+    #cards{display:block}
+    .mtoggle{display:flex;align-items:center;gap:6px;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1000;border:0;border-radius:999px;padding:12px 22px;background:#1f2328;color:#fff;font:600 .95rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tourist places around Mahendragiri (Gajapati, Odisha)</h1>
+  <div class="sub">
+    Ranked by a combined score of <b>popularity</b>, <b>nature and views</b>, <b>safety</b>, <b>uniqueness</b> and <b>season fit</b> for a trip in <span class="tmon-long"></span>. Use the distance and time filters to limit how far you go.
+    You can change the weights below. Pick a <b>trip cluster</b> above the table to see places you can combine in one outing.
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+    <div class="note">The dashed circle is a <span class="rangekm"></span> km straight-line radius. Driving distance is usually 1.2–2× the straight line.</div>
+  </div>
+
+  <div class="card">
+    <div class="sticky">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search name / area…">
+
+      <div class="pop-wrap">
+        <button class="tbtn" id="tgFilters" aria-expanded="false" aria-controls="filtersPanel">Filters <span class="badge" id="fCount"></span> ▾</button>
+        <div id="filtersPanel" class="pop hidden" role="dialog" aria-label="Filters">
+          <div class="pgrid">
+            <span>Category</span><select id="cat"><option value="">All categories</option></select>
+            <span>Time</span><select id="time"><option value="99">Any</option><option value="4">≤ 4 h</option><option value="7">≤ Half day</option><option value="12">≤ Full day</option></select>
+            <span>Max road km</span><div class="rng"><input type="range" id="maxkm" min="10" max="300" step="5" value="100"><b id="maxkmv">100</b></div>
+            <span>Min safety</span><div class="rng"><input type="range" id="minsafe" min="1" max="10" value="1"><b id="minsafev">1</b></div>
+            <span>Walking</span><select id="walkf"><option value="">Any</option><option value="0-1">Little walking (drive-up / short)</option><option value="0-2">Up to moderate</option><option value="2-3">Moderate &amp; treks</option><option value="3-3">Treks only</option></select>
+            <span></span><label class="chk"><input type="checkbox" id="inseason"> In season only (<span class="tmon"></span>)</label>
+          </div>
+          <button class="pdone" type="button">Done</button>
+        </div>
+      </div>
+
+      <div class="pop-wrap">
+        <button class="tbtn" id="tgRank" aria-expanded="false" aria-controls="rankPanel">Ranking <span class="badge" id="rCount"></span> ▾</button>
+        <div id="rankPanel" class="pop hidden" role="dialog" aria-label="Ranking">
+          <div class="phint">Tick to include · slide to set importance</div>
+          <div class="factors" id="factors"></div>
+          <div class="prow">
+            <span>Preset</span>
+            <select id="preset">
+              <option value="">Custom</option>
+              <option value="balanced">Balanced (default)</option>
+              <option value="nature">Nature lover</option>
+              <option value="family">Family &amp; safe</option>
+              <option value="gems">Hidden gems</option>
+              <option value="famous">Most famous</option>
+            </select>
+          </div>
+          <button class="pdone" type="button">Done</button>
+        </div>
+      </div>
+
+      <div class="pop-wrap">
+        <button class="tbtn" id="tgFuel" aria-expanded="false" aria-controls="fuelPanel">Fuel <span class="cur"></span> ▾</button>
+        <div id="fuelPanel" class="pop hidden" role="dialog" aria-label="Fuel cost">
+          <div class="phint">Fuel cost of the round trip from <span class="oname"></span> (fuel only: no tolls, food or stay)</div>
+          <div class="pgrid">
+            <span>Mileage</span><label class="fin"><input type="number" id="fuelMil" min="3" max="60" step="0.5" inputmode="decimal"> km/litre</label>
+            <span>Fuel price</span><label class="fin"><span class="cur"></span> <input type="number" id="fuelPrice" min="50" max="200" step="0.5" inputmode="decimal"> /litre</label>
+            <span>People</span><label class="fin"><input type="number" id="fuelPpl" min="1" max="20" step="1" inputmode="numeric"> sharing the cost</label>
+          </div>
+          <div class="phint" style="margin-top:8px" id="fuelNote"></div>
+          <button class="pdone" type="button">Done</button>
+        </div>
+      </div>
+
+      <label class="msort"><select id="msort" aria-label="Sort by">
+        <option value="rank">Sort: Best match</option>
+        <option value="road">Sort: Nearest</option>
+        <option value="hrs">Sort: Shortest outing</option>
+        <option value="v">Sort: Best views</option>
+        <option value="p">Sort: Most popular</option>
+        <option value="s">Sort: Safest</option>
+        <option value="fuel">Sort: Cheapest fuel</option>
+      </select></label>
+      <button class="tbtn ghost" id="reset" title="Reset filters and ranking">↺ Reset</button>
+      <span class="stat" id="stat"></span>
+    </div>
+    <div class="clusterbar" role="radiogroup" aria-label="Trip cluster">
+      <span class="cbl">Trip cluster<small> · tap one for ready-made day trips</small></span>
+      <div class="cpills" id="cpills"></div>
+      <input type="hidden" id="cluster" value="">
+    </div>
+    </div>
+    <div class="chips" id="summary"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th data-k="rank">#</th>
+          <th data-k="n">Place</th>
+          <th data-k="c">Type</th>
+          <th data-k="road">Road km*</th>
+          <th data-k="hrs">Time</th>
+          <th data-k="fuel" title="Round-trip fuel cost">Fuel <span class="cur"></span></th>
+          <th data-k="cl">Cluster</th>
+          <th data-k="p">Pop.</th>
+          <th data-k="v">Views</th>
+          <th data-k="u">Uniq.</th>
+          <th data-k="s">Safety</th>
+          <th data-k="walk">Walking</th>
+          <th data-k="cr">Crowd</th>
+          <th data-k="score">Score</th>
+          <th>Maps</th>
+        </tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+      <div id="cards" aria-label="Places"></div>
+    </div>
+    <div id="routes" class="routes"></div>
+    <div class="note" id="footnote"></div>
+  </div>
+</div>
+
+<button class="mtoggle" id="mtoggle" type="button">Map</button>
+<script>
+const TRIP = {"title":"Tourist places around Mahendragiri","originLabel":"Mahendragiri (Gajapati, Odisha)","slug":"mahendragiri","origin":{"name":"Mahendragiri","query":"Mahendragiri, Odisha","lat":18.9778,"lon":84.37},"rangeKm":150,"defaultMaxKm":190,"travelMonth":12,"speedKmh":40,"roadSource":"google","currency":"₹","fuel":{"mileage":15,"price":110,"people":4,"note":"Petrol in Odisha was about ₹110/litre in Dec 2026 (Gajapati ₹110.48 in May 2026); Andhra Pradesh is similar. A hatchback does ~15–18 km/l, an SUV ~10–13; the Mahendragiri ghat road uses more."},"pinnedClusters":["Mahendragiri hilltop","Berhampur–Gopalpur"],"notPreferred":[],"routeSkip":["Kalijai Island Temple","Rushikulya turtle nesting (Feb–Mar)"],"multiDay":{"Chandragiri–Daringbadi hills":{"label":"2-day hills trip (stay in Daringbadi or Taptapani)","names":["Padmasambhava Monastery, Jeerango","Khasada Waterfall","Daringbadi"]},"Chilika south":{"label":"2-day Chilika trip (stay at Rambha or Barkul Panthanivas; boat to Kalijai from Barkul)","names":["Rambha (Chilika)","Nirmaljhar","Barkul (Chilika)"]}},"notes":["Mahendragiri itself: the road climbs a forested ghat; start descending well before dark and carry warm clothes in December (night temperatures can drop below 10 °C on top).","Kalijai is an island temple in Chilika: drive to Barkul or Balugaon and take a boat (about 1 hour each way).","Olive Ridley turtles nest at Rushikulya mainly in February–March, so it is out of season in December.","Remote interior Gajapati (Mohana, R. Udayagiri blocks) has poor phone signal: go by day and ask locally about road conditions."],"places":[{"name":"Kunti Temple (Gokarneswar)","cat":"T","district":"Gajapati","region":"Odisha","lat":18.9642,"lon":84.3696,"roadKm":2.1,"gmapsName":"Kunti Temple","popularity":7,"views":9,"safety":8,"uniqueness":8,"crowd":4,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Mahendragiri hilltop","desc":"Old stone temple on top of Mahendragiri (1,501 m), one of the Pandava-legend shrines; busiest at Maha Shivaratri.","walk":[1,"Short walk from the parking area"]},{"name":"Bhima Temple","cat":"T","district":"Gajapati","region":"Odisha","lat":18.9674,"lon":84.3656,"roadKm":1.3,"popularity":6,"views":9,"safety":7,"uniqueness":8,"crowd":3,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Mahendragiri hilltop","desc":"Rough temple built of a handful of huge stone blocks near the summit, with wide views over the Eastern Ghats.","walk":[2,"Forest path and steps between the hilltop temples"]},{"name":"Yudhisthira Temple","cat":"T","district":"Gajapati","region":"Odisha","lat":18.9669,"lon":84.3685,"roadKm":1.4,"gmapsName":"Yudhisthir Temple Mahendragiri","popularity":5,"views":8,"safety":7,"uniqueness":7,"crowd":3,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":0.5,"cluster":"Mahendragiri hilltop","desc":"Small stone shrine on the summit trail; the path to Bhima Temple starts here.","walk":[2,"Forest path and steps between the hilltop temples"]},{"name":"Gandahati Waterfall","cat":"W","district":"Gajapati","region":"Odisha","lat":18.8893,"lon":84.2701,"roadKm":28.3,"gmapsName":"Gandahathi Waterfall","popularity":7,"views":8,"safety":8,"uniqueness":5,"crowd":5,"bestMonths":[8,9,10,11,12,1],"hoursOnSite":2,"cluster":"Paralakhemundi–Gandahati","desc":"Gajapati's best-known waterfall, in a forest eco-park about 30 km from Paralakhemundi; a popular winter picnic spot.","walk":[1,"Short walk and steps from the parking"]},{"name":"Gudguda Waterfall","cat":"W","district":"Gajapati","region":"Odisha","lat":18.9504,"lon":84.2083,"roadKm":27.4,"gmapsName":"Gudguda Waterfall,raghunathpur, Gajapati","popularity":3,"views":7,"safety":6,"uniqueness":4,"crowd":2,"bestMonths":[8,9,10,11,12],"hoursOnSite":1.5,"cluster":"Paralakhemundi–Gandahati","desc":"Little-known forest waterfall in rural Gajapati; flow drops by late winter. Remote, so go with a local.","walk":[2,"Rough walk down to the pool"]},{"name":"Gajapati Palace, Paralakhemundi","cat":"H","district":"Gajapati","region":"Odisha","lat":18.7786,"lon":84.0869,"roadKm":52.5,"gmapsName":"Gajapati Palace","popularity":6,"views":5,"safety":9,"uniqueness":6,"crowd":3,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Paralakhemundi–Gandahati","desc":"Palace of the Paralakhemundi Gajapati rulers (also called B N Palace); mostly seen from outside.","walk":[0,"Little or no walking"]},{"name":"Jagannath Temple, Paralakhemundi","cat":"T","district":"Gajapati","region":"Odisha","lat":18.7782,"lon":84.0876,"roadKm":52.5,"gmapsName":"Jagannath Temple","popularity":5,"views":3,"safety":9,"uniqueness":3,"crowd":4,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":0.5,"cluster":"Paralakhemundi–Gandahati","desc":"Main Jagannath shrine of the district town, beside the palace.","walk":[0,"Little or no walking"]},{"name":"Neelamani Durga Temple, Pathapatnam","cat":"T","district":"Srikakulam","region":"Andhra Pradesh","lat":18.7395,"lon":84.0797,"roadKm":55.7,"gmapsName":"Neelamani Durgamma Temple","popularity":6,"views":3,"safety":9,"uniqueness":4,"crowd":5,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Paralakhemundi–Gandahati","desc":"Much-visited goddess temple in Pathapatnam, just across the border from Paralakhemundi.","walk":[0,"Little or no walking"]},{"name":"Mandasa Vasudeva Temple","cat":"T","district":"Srikakulam","region":"Andhra Pradesh","lat":18.8804,"lon":84.459,"roadKm":44.2,"gmapsName":"Mandasa Vasudeva Perumal Temple.","popularity":4,"views":4,"safety":9,"uniqueness":5,"crowd":2,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Mandasa–Baruva coast","desc":"Old Vishnu temple in Mandasa, the former zamindari town at the foot of Mahendragiri.","walk":[0,"Little or no walking"]},{"name":"Baruva Beach","cat":"P","district":"Srikakulam","region":"Andhra Pradesh","lat":18.8816,"lon":84.5962,"roadKm":61.4,"popularity":6,"views":8,"safety":7,"uniqueness":6,"crowd":4,"bestMonths":[11,12,1,2],"hoursOnSite":2,"cluster":"Mandasa–Baruva coast","desc":"Former British port where the Mahendratanaya river meets the sea, among coconut groves; strong currents, so don't swim.","walk":[1,"Walk on the sand"]},{"name":"Telineelapuram Bird Sanctuary","cat":"F","district":"Srikakulam","region":"Andhra Pradesh","lat":18.5737,"lon":84.265,"roadKm":74.4,"gmapsName":"Telineelapuram Bird Nesting Area","popularity":5,"views":6,"safety":9,"uniqueness":8,"crowd":2,"bestMonths":[11,12,1,2,3],"hoursOnSite":1.5,"cluster":"Mandasa–Baruva coast","desc":"Village trees where Spot-billed Pelicans and Painted Storks nest each winter; December is peak season.","walk":[1,"Short walk to the watchtower"]},{"name":"Srimukhalingam Temple","cat":"T","district":"Srikakulam","region":"Andhra Pradesh","lat":18.5948,"lon":83.9634,"roadKm":83.1,"gmapsName":"Shri Mukhalingeshwara Swamy Temple","popularity":6,"views":4,"safety":9,"uniqueness":8,"crowd":4,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1.5,"cluster":"Srikakulam temples","desc":"Eastern Ganga-era Shiva temples on the Vamsadhara, a fine example of early Kalinga architecture.","walk":[1,"Walking between the temple group"]},{"name":"Salihundam Buddhist Site","cat":"H","district":"Srikakulam","region":"Andhra Pradesh","lat":18.3326,"lon":84.0448,"roadKm":114,"gmapsName":"Salihundam Buddhist Heritage Site","popularity":5,"views":7,"safety":9,"uniqueness":7,"crowd":2,"bestMonths":[10,11,12,1,2],"hoursOnSite":1.5,"cluster":"Srikakulam temples","desc":"Hilltop ruins of stupas and chaityas above the Vamsadhara river, where Tara and Marichi images were found.","walk":[2,"Steps up the hill"]},{"name":"Arasavalli Sun Temple","cat":"T","district":"Srikakulam","region":"Andhra Pradesh","lat":18.288,"lon":83.9135,"roadKm":119,"gmapsName":"Sri Sri Sri Suryanarayana Swamy Vari Devasthanam, Arasavilli, Srikakulam","popularity":8,"views":3,"safety":9,"uniqueness":8,"crowd":6,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Srikakulam temples","desc":"One of India's few living Sun temples, with roots in the 7th century; very busy at Ratha Saptami (Jan–Feb).","walk":[0,"Little or no walking"]},{"name":"Srikurmam Temple","cat":"T","district":"Srikakulam","region":"Andhra Pradesh","lat":18.27,"lon":84.0065,"roadKm":123,"gmapsName":"Sri Kurmanatha Swamy temple","popularity":7,"views":4,"safety":9,"uniqueness":9,"crowd":5,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1.5,"cluster":"Srikakulam temples","desc":"Rare temple to Vishnu's tortoise (Kurma) form, with a sacred tank and a star-tortoise enclosure.","walk":[0,"Little or no walking"]},{"name":"Kalingapatnam Beach","cat":"P","district":"Srikakulam","region":"Andhra Pradesh","lat":18.337,"lon":84.1272,"roadKm":123,"popularity":5,"views":7,"safety":7,"uniqueness":5,"crowd":3,"bestMonths":[11,12,1,2],"hoursOnSite":1.5,"cluster":"Srikakulam temples","desc":"Old port at the Vamsadhara river mouth with a lighthouse; rough surf, so don't swim.","walk":[1,"Walk on the sand"]},{"name":"Padmasambhava Monastery, Jeerango","cat":"T","district":"Gajapati","region":"Odisha","lat":19.2733,"lon":84.2633,"roadKm":68.5,"gmapsName":"Padma Sambhava Maha Vihara Monastery, Jeerango","popularity":8,"views":8,"safety":7,"uniqueness":9,"crowd":4,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1.5,"cluster":"Chandragiri–Daringbadi hills","desc":"Large Tibetan Buddhist monastery in the Chandragiri hills, inaugurated by the Dalai Lama in 2010, beside a Tibetan settlement.","walk":[1,"Steps and walking around the monastery"]},{"name":"Khasada Waterfall","cat":"W","district":"Gajapati","region":"Odisha","lat":19.2559,"lon":84.2332,"roadKm":70.7,"popularity":5,"views":8,"safety":6,"uniqueness":5,"crowd":3,"bestMonths":[8,9,10,11,12,1],"hoursOnSite":1.5,"cluster":"Chandragiri–Daringbadi hills","desc":"Forest waterfall about 13 km from Chandragiri, a favourite picnic spot; remote, with weak phone signal.","walk":[2,"Rocky walk down to the falls"]},{"name":"Mankadadia Waterfall","cat":"W","district":"Gajapati","region":"Odisha","lat":19.1938,"lon":84.3455,"roadKm":64.9,"gmapsName":"Mankadadian Waterfall","popularity":4,"views":7,"safety":6,"uniqueness":4,"crowd":2,"bestMonths":[8,9,10,11,12],"hoursOnSite":1.5,"cluster":"Chandragiri–Daringbadi hills","desc":"Waterfall near R. Udayagiri and Kankada village; road access is poor in places.","walk":[2,"Rough path to the falls"]},{"name":"Harabhangi Dam","cat":"D","district":"Gajapati","region":"Odisha","lat":19.514,"lon":84.1329,"roadKm":119,"popularity":4,"views":7,"safety":7,"uniqueness":3,"crowd":2,"bestMonths":[9,10,11,12,1,2],"hoursOnSite":1,"cluster":"Chandragiri–Daringbadi hills","desc":"Irrigation reservoir ringed by hills near Adava in north Gajapati.","walk":[0,"Little or no walking"]},{"name":"Taptapani Hot Spring","cat":"F","district":"Ganjam","region":"Odisha","lat":19.4847,"lon":84.3937,"roadKm":99.8,"popularity":7,"views":6,"safety":9,"uniqueness":8,"crowd":5,"bestMonths":[11,12,1,2],"hoursOnSite":1.5,"cluster":"Chandragiri–Daringbadi hills","desc":"Sulphur hot spring in the forested ghats with a bathing tank and goddess shrine; best in the cold months.","walk":[1,"Short walk from the road"]},{"name":"Daringbadi","cat":"P","district":"Kandhamal","region":"Odisha","lat":19.9037,"lon":84.1303,"roadKm":183,"popularity":8,"views":9,"safety":8,"uniqueness":8,"crowd":7,"bestMonths":[11,12,1,2],"hoursOnSite":5,"cluster":"Chandragiri–Daringbadi hills","desc":"Hill station called the 'Kashmir of Odisha', with pine forests, coffee gardens and frosty mornings in December–January.","walk":[1,"Short walks at viewpoints"]},{"name":"Maa Budhi Thakurani Temple, Berhampur","cat":"T","district":"Ganjam","region":"Odisha","lat":19.3134,"lon":84.7779,"roadKm":84.2,"gmapsName":"Shree Maa Budhi Thakurani Temple","popularity":7,"views":3,"safety":9,"uniqueness":6,"crowd":6,"bestMonths":[10,11,12,1,2,3,4],"hoursOnSite":1,"cluster":"Berhampur–Gopalpur","desc":"Shrine of Berhampur's presiding goddess, centre of the Thakurani Yatra held every two years.","walk":[0,"Little or no walking"]},{"name":"Maa Mahuri Kalua Temple","cat":"T","district":"Ganjam","region":"Odisha","lat":19.3397,"lon":84.7109,"roadKm":92.2,"gmapsName":"Shree Maa Mahuri Kalua Temple","popularity":6,"views":6,"safety":9,"uniqueness":5,"crowd":5,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Berhampur–Gopalpur","desc":"Shakti shrine in green hills just outside Berhampur.","walk":[1,"Some steps"]},{"name":"Siddha Bhairavi Temple, Mantridi","cat":"T","district":"Ganjam","region":"Odisha","lat":19.1869,"lon":84.7691,"roadKm":76.6,"gmapsName":"Maa Sidhhabhairabi Temple & Jagannath Templeple, Haradanga","popularity":6,"views":4,"safety":9,"uniqueness":5,"crowd":5,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Berhampur–Gopalpur","desc":"Popular goddess temple at Mantridi on the Berhampur–Ichchapuram road.","walk":[0,"Little or no walking"]},{"name":"Sonapur Beach","cat":"P","district":"Ganjam","region":"Odisha","lat":19.0868,"lon":84.7697,"roadKm":79.2,"popularity":4,"views":7,"safety":7,"uniqueness":4,"crowd":3,"bestMonths":[11,12,1,2],"hoursOnSite":1.5,"cluster":"Berhampur–Gopalpur","desc":"Quiet beach where the Bahuda river meets the sea near the Odisha–Andhra border; don't swim in rough surf.","walk":[1,"Walk on the sand"]},{"name":"Gopalpur Beach","cat":"P","district":"Ganjam","region":"Odisha","lat":19.2572,"lon":84.9093,"roadKm":97.1,"gmapsName":"Gopalpur Sea Beach","popularity":8,"views":8,"safety":7,"uniqueness":6,"crowd":7,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":2.5,"cluster":"Berhampur–Gopalpur","desc":"Old colonial port town with a long beach and a lighthouse you can climb; swimming is risky in the strong waves.","walk":[1,"Walk on the sand; lighthouse stairs optional"]},{"name":"Arjipalli Beach","cat":"P","district":"Ganjam","region":"Odisha","lat":19.3103,"lon":84.9719,"roadKm":108,"gmapsName":"Arjipalli Sea Beach","popularity":3,"views":6,"safety":7,"uniqueness":4,"crowd":2,"bestMonths":[11,12,1,2],"hoursOnSite":1,"cluster":"Berhampur–Gopalpur","desc":"Fishing-village beach (also spelt Aryapalli) north of Gopalpur, with colourful boats at dawn.","walk":[1,"Walk on the sand"]},{"name":"Maa Tara Tarini Temple","cat":"T","district":"Ganjam","region":"Odisha","lat":19.4888,"lon":84.8991,"roadKm":115,"gmapsName":"Maa Tara Tarini Mandir","popularity":9,"views":8,"safety":9,"uniqueness":8,"crowd":7,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":2,"cluster":"Rushikulya–Buguda","desc":"One of the major Adi Shakti Peethas, on Kumari hill above the Rushikulya river; reach it by about 1,000 steps or the ropeway.","walk":[1,"Ropeway, or ~1,000 steps up"]},{"name":"Potagada (Ganjam Fort)","cat":"H","district":"Ganjam","region":"Odisha","lat":19.3755,"lon":85.0573,"roadKm":113,"gmapsName":"Potagada","popularity":5,"views":6,"safety":8,"uniqueness":6,"crowd":2,"bestMonths":[10,11,12,1,2],"hoursOnSite":1,"cluster":"Rushikulya–Buguda","desc":"Ruins of the British fort at Ganjam begun in 1768, near the Rushikulya river mouth.","walk":[1,"Walking among the ruins"]},{"name":"Jaugada Ashokan Rock Edict","cat":"H","district":"Ganjam","region":"Odisha","lat":19.5227,"lon":84.831,"roadKm":118,"gmapsName":"Ashokan Rock Edict Jaugada,Pandia","popularity":5,"views":4,"safety":9,"uniqueness":9,"crowd":1,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Rushikulya–Buguda","desc":"Ashoka's 3rd-century-BCE rock edicts, including the special Kalinga Edicts, inside an ancient fort site.","walk":[1,"Short walk"]},{"name":"Rushikulya turtle nesting (Feb–Mar)","cat":"F","district":"Ganjam","region":"Odisha","lat":19.4075,"lon":85.0656,"roadKm":115,"gmapsName":"Rushikulya","popularity":7,"views":7,"safety":8,"uniqueness":10,"crowd":2,"bestMonths":[2,3],"hoursOnSite":2,"cluster":"Rushikulya–Buguda","desc":"One of the world's few mass-nesting beaches of the Olive Ridley turtle; out of season in December.","walk":[1,"Walk on the beach"]},{"name":"Biranchi Narayan Temple, Buguda","cat":"T","district":"Ganjam","region":"Odisha","lat":19.8088,"lon":84.7942,"roadKm":145,"gmapsName":"Shree Biranchi Narayan Temple","popularity":5,"views":4,"safety":9,"uniqueness":8,"crowd":2,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Rushikulya–Buguda","desc":"Early-19th-century Sun temple known for its wooden structure and Ramayana murals.","walk":[0,"Little or no walking"]},{"name":"Buddhakhol","cat":"T","district":"Ganjam","region":"Odisha","lat":19.8204,"lon":84.8234,"roadKm":150,"gmapsName":"Budhakhola, Khainchapada, Odisha 761118","popularity":4,"views":7,"safety":8,"uniqueness":5,"crowd":3,"bestMonths":[10,11,12,1,2],"hoursOnSite":1.5,"cluster":"Rushikulya–Buguda","desc":"Forested hill with Shiva shrines and a stream, 3 km north of Buguda; a winter picnic spot.","walk":[2,"Steps and forest paths"]},{"name":"Rambha (Chilika)","cat":"D","district":"Ganjam","region":"Odisha","lat":19.5288,"lon":85.0831,"roadKm":129,"gmapsName":"Rambha, Odisha 761028","popularity":6,"views":8,"safety":9,"uniqueness":7,"crowd":4,"bestMonths":[11,12,1,2],"hoursOnSite":2.5,"cluster":"Chilika south","desc":"Southern end of Chilika lagoon, with boat rides to Breakfast Island and winter migratory birds.","walk":[0,"Little or no walking; boat ride"]},{"name":"Nirmaljhar","cat":"T","district":"Ganjam","region":"Odisha","lat":19.6013,"lon":85.1158,"roadKm":139,"gmapsName":"Nirmalajhara, Odisha 761028","popularity":5,"views":6,"safety":9,"uniqueness":5,"crowd":4,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Chilika south","desc":"Perennial hill spring with temples near Khallikote, a favourite picnic spot.","walk":[1,"Short walk"]},{"name":"Maa Narayani Temple","cat":"T","district":"Ganjam","region":"Odisha","lat":19.6972,"lon":85.153,"roadKm":153,"popularity":6,"views":7,"safety":9,"uniqueness":5,"crowd":5,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1.5,"cluster":"Chilika south","desc":"Goddess temple at the foot of the Bhaleri hills with a perennial stream, near Chilika.","walk":[1,"Some steps"]},{"name":"Barkul (Chilika)","cat":"D","district":"Khordha","region":"Odisha","lat":19.6871,"lon":85.2094,"roadKm":154,"gmapsName":"Panthanivas - Kalijai Ghat, Barkul, Odisha","popularity":7,"views":8,"safety":9,"uniqueness":7,"crowd":6,"bestMonths":[11,12,1,2],"hoursOnSite":3,"cluster":"Chilika south","desc":"Main boating point on west Chilika (OTDC Panthanivas), for Kalijai Island and the lagoon's winter birds.","walk":[0,"Little or no walking; boat ride"]},{"name":"Kalijai Island Temple","cat":"T","district":"Khordha","region":"Odisha","lat":19.6652,"lon":85.2167,"roadKm":153,"gmapsName":"Kalijai Temple","popularity":8,"views":9,"safety":8,"uniqueness":8,"crowd":7,"bestMonths":[10,11,12,1,2],"hoursOnSite":3,"cluster":"Chilika south","desc":"Goddess shrine on a small island in Chilika, reached by boat from Barkul; Makar Mela in mid-January draws big crowds.","walk":[0,"Boat ride, then a short walk"]},{"name":"Maa Bhagabati Temple, Banapur","cat":"T","district":"Khordha","region":"Odisha","lat":19.7826,"lon":85.1665,"roadKm":162,"popularity":6,"views":4,"safety":9,"uniqueness":5,"crowd":5,"bestMonths":[10,11,12,1,2,3],"hoursOnSite":1,"cluster":"Chilika south","desc":"Ancient Durga temple in Banapur, a short drive north of Chilika.","walk":[0,"Little or no walking"]}]};
+const ORIGIN = TRIP.origin;
+const RANGE = TRIP.rangeKm;
+const CUR = TRIP.currency||'₹';
+const SLUG = TRIP.slug||'trip';
+const MONTH_LONG=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const SEASON_WORD=[0,'winter','winter','spring','summer','summer','monsoon','monsoon','monsoon','monsoon','autumn','winter','winter'][TRIP.travelMonth];
+// Exact names as Google Maps knows them (verified), used for Maps / Directions / route links
+const GNAME = Object.fromEntries(TRIP.places.filter(p=>p.gmapsName).map(p=>[p.name,p.gmapsName]));
+
+const CATS = {
+  W:{label:"Waterfall",      color:"#0284c7"},
+  D:{label:"Dam / Lake",     color:"#0891b2"},
+  T:{label:"Temple",         color:"#c2410c"},
+  C:{label:"Cave",           color:"#7c3aed"},
+  P:{label:"Peak / Viewpoint",color:"#15803d"},
+  F:{label:"Forest / Park",  color:"#166534"},
+  H:{label:"Heritage / Museum",color:"#a16207"},
+  M:{label:"Tribal / Haat",  color:"#be185d"},
+  V:{label:"Village / Town", color:"#475569"}
+};
+
+const ST = new Proxy({}, {get:(_,k)=>k});   // regions are stored as full names
+
+// [name, category, district, region, lat, lon, popularity, views, road km, description, safety, uniqueness, crowd, best months, hours on site, cluster]
+const RAW = TRIP.places.map(p=>[p.name,p.cat,p.district,p.region,p.lat,p.lon,p.popularity,p.views,p.roadKm,p.desc,p.safety,p.uniqueness,p.crowd,p.bestMonths,p.hoursOnSite,p.cluster]);
+
+// Query Google Maps understands: verified name, plus district/state when the name alone is ambiguous
+function gq(n,dist,st){ const g=GNAME[n]; if(!g) return `${exactName(n)}, ${dist}, ${ST[st]}`; const low=g.toLowerCase(); return (/,/.test(g)||low.includes(dist.toLowerCase())||low.includes(ST[st].toLowerCase()))?g:`${g}, ${dist}, ${ST[st]}`; }
+const ORIGIN_Q=encodeURIComponent(ORIGIN.query);
+function hav(a,b,c,d){const R=6371,t=Math.PI/180;const x=Math.sin((c-a)*t/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin((d-b)*t/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function monthRange(ms){            // [10,11,12,1,2] -> "Oct–Feb"
+  const set=new Set(ms); let start=ms.find(m=>!set.has(m===1?12:m-1))||ms[0];
+  const seq=[]; for(let m=start,k=0;k<12&&set.has(m);k++,m=m%12+1) seq.push(m);
+  return seq.length===ms.length ? (seq.length>1?`${MON[seq[0]-1]}–${MON[seq.at(-1)-1]}`:MON[seq[0]-1]) : ms.map(m=>MON[m-1]).join(", ");
+}
+// Exact-name Google Images search: the core name in quotes (no "related" places), district outside quotes for context
+function exactName(n){
+  return n.replace(/\(.*?\)/g,'').split(/,| – /)[0].replace(/\bWeekly\s+/i,'').replace(/\s+/g,' ').trim();
+}
+function imgUrl(n,dist,extra){
+  const haat=/\b(haat|market)\b/i.test(n);
+  const core=haat?n.split(' ')[0]:exactName(n);           // markets: quote just the town name
+  const q=`"${core}"${haat?' haat':''}${core.toLowerCase().includes(dist.toLowerCase())?'':' '+dist}${extra?' '+extra:''}`;
+  return 'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);
+}
+function timeLabel(h){ return h<=4?'≤ 4 h':h<=7?'Half day':h<=12?'Full day':'Overnight'; }
+
+// Clusters you'd rather skip: always listed last, ranked last, tagged and faded on the map
+// Walking on foot: 0 = drive-up, 1 = short walk, 2 = moderate (steps / 1–2 km), 3 = trek. Estimates; anything not listed = 0.
+const WALK = Object.fromEntries(TRIP.places.filter(p=>p.walk).map(p=>[p.name,p.walk]));
+const WALK_LBL=["Drive-up","Short walk","Moderate","Trek"];
+
+const NOT_PREFERRED=new Set(TRIP.notPreferred||[]);
+
+const PLACES = RAW.map((r,i)=>{
+  const [n,c,dist,st,lat,lon,p,v,road,desc,s,u,cr,se,onsite,cl]=r;
+  const air=Math.round(hav(ORIGIN.lat,ORIGIN.lon,lat,lon));
+  const q=encodeURIComponent(gq(n,dist,st));
+  const hrs=Math.round((road*2/(TRIP.speedKmh||35)+onsite)*2)/2;
+  return {id:i,n,c,dist,st,lat,lon,p,v,road,air,desc,s,u,cr,se,onsite,cl,hrs,np:NOT_PREFERRED.has(cl),walk:(WALK[n]||[0])[0],walkNote:(WALK[n]||[0,'Little or no walking'])[1],seLabel:monthRange(se),
+    maps:`https://www.google.com/maps/search/?api=1&query=${q}`,
+    dir:`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${ORIGIN_Q}&destination=${q}`,
+    img:imgUrl(n,dist,SEASON_WORD)};
+});
+
+// ---------- Map ----------
+const map=L.map('map').setView([ORIGIN.lat,ORIGIN.lon],8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+L.circle([ORIGIN.lat,ORIGIN.lon],{radius:RANGE*1000,color:'#0f766e',weight:1.5,dashArray:'6 6',fill:true,fillOpacity:.03}).addTo(map);
+L.marker([ORIGIN.lat,ORIGIN.lon],{icon:L.divIcon({className:'home-pin',html:'<span></span>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map).bindPopup('<b>'+ORIGIN.name+'</b><br>Starting point');
+const markers={};
+PLACES.forEach(pl=>{
+  const m=L.circleMarker([pl.lat,pl.lon],{radius:7,color:'#fff',weight:1.5,fillColor:pl.np?'#9ca3af':CATS[pl.c].color,fillOpacity:pl.np?.55:.95,radius:pl.np?5:7}).addTo(map);
+  markers[pl.id]=m;
+});
+function popup(pl){
+  return `<b>#${pl.rank} ${pl.n}</b>${pl.np?' <span class="np">Not preferred</span>':''}<br><span style="color:#667085">${CATS[pl.c].label} · ${pl.dist}, ${ST[pl.st]}</span><br>
+  ~${pl.road} km by road (${pl.air} km straight) · ${timeLabel(pl.hrs)} (~${pl.hrs} h)<br>Round-trip fuel ≈ ${rs(pl.fuel)}${FUEL.ppl>1?` (${rs(pl.fuel/FUEL.ppl)} each)`:''}<br>${pl.desc}<br>
+  <span style="color:#667085">Walking: ${WALK_LBL[pl.walk]} · Safety: ${safeTxt(pl.s)} · Crowd: ${crowdTxt(pl.cr)}<br>Cluster: ${pl.cl}</span><br>
+  <a href="${pl.maps}" target="_blank">Google Maps</a> · <a href="${pl.dir}" target="_blank">Directions</a> · <a href="${pl.img}" target="_blank">Photos</a>`;
+}
+
+// legend + category filter
+const lg=document.getElementById('legend'), sel=document.getElementById('cat');
+Object.entries(CATS).forEach(([k,c])=>{
+  lg.insertAdjacentHTML('beforeend',`<span class="tag" style="background:${c.color}">${c.label}</span>`);
+  sel.insertAdjacentHTML('beforeend',`<option value="${k}">${c.label}</option>`);
+});
+
+// clusters
+// Cluster order: pinned first, then by popularity + views (average of each cluster's best 3 places), not-preferred last
+const PINNED_CLUSTERS=TRIP.pinnedClusters||[];
+function clusterScore(c){
+  const top=PLACES.filter(p=>p.cl===c).map(p=>p.p+p.v).sort((x,y)=>y-x).slice(0,3);
+  return top.reduce((a,b)=>a+b,0)/top.length;
+}
+const CLUSTERS=[...new Set(PLACES.map(p=>p.cl))].sort((a,b)=>
+  NOT_PREFERRED.has(a)-NOT_PREFERRED.has(b) ||
+  (PINNED_CLUSTERS.includes(a)?PINNED_CLUSTERS.indexOf(a):99)-(PINNED_CLUSTERS.includes(b)?PINNED_CLUSTERS.indexOf(b):99) ||
+  clusterScore(b)-clusterScore(a));
+const TRAVEL_MONTH=TRIP.travelMonth;   // season fit is scored for this month
+
+function safeTxt(s){ return s>=8?'<span style="color:#15803d">● Good</span>':s>=6?'<span style="color:#b45309">● Remote</span>':'<span style="color:#b91c1c">● Check advisory</span>'; }
+function cardHTML(pl){
+  const meter=(l,v)=>`<div class="m">${l}<b>${v}</b><i style="--w:${v*10}%"></i></div>`;
+  return `<article class="pc${pl.np?' nopref':''}">
+    <div class="pc-top"><span class="pc-rank">${pl.rank}</span>
+      <div class="pc-head"><button class="pc-title name" data-id="${pl.id}">${pl.n}</button><div class="pc-where">${pl.dist}, ${ST[pl.st]}${pl.np?' · <span class="np">Not preferred</span>':''}</div></div>
+      <div class="pc-score"><b>${pl.score.toFixed(1)}</b><small>score</small></div></div>
+    <div class="pc-body">
+      <div class="pc-facts"><span class="tag" style="background:${CATS[pl.c].color}">${CATS[pl.c].label}</span><span class="fact${pl.road>RANGE?' warn':''}">${pl.road} km</span><span class="fact">${timeLabel(pl.hrs)} · ~${pl.hrs} h</span><span class="fact">Fuel ${rs(pl.fuel)}${FUEL.ppl>1?' · '+rs(pl.fuel/FUEL.ppl)+' each':''}</span><span class="walk w${pl.walk}">${WALK_LBL[pl.walk]}</span></div>
+      <div class="pc-desc">${pl.desc}${pl.walk>=2?' '+pl.walkNote+'.':''}</div>
+      <div class="pc-meters">${meter('Views',pl.v)}${meter('Popular',pl.p)}${meter('Unique',pl.u)}${meter('Safety',pl.s)}</div>
+      <div class="pc-meta"><span>${safeTxt(pl.s)}</span><span>Crowd: ${crowdTxt(pl.cr)}</span><a href="#" class="clink" data-cl="${pl.cl}">${pl.cl}</a></div>
+      <div class="pc-acts"><a class="go" href="${pl.dir}" target="_blank">Directions</a><a href="${pl.maps}" target="_blank">Maps</a><a href="${pl.img}" target="_blank">Photos</a></div>
+    </div></article>`;
+}
+function crowdTxt(c){ return c<=3?'Quiet':c<=6?'Moderate':'Busy'; }
+function seasonFit(pl,m){
+  if(pl.se.includes(m)) return 10;
+  if(pl.se.includes(m===1?12:m-1)||pl.se.includes(m%12+1)) return 6;
+  return 2;
+}
+
+
+// ---------- One-day route planner (Google Maps links) ----------
+// Google Maps URLs keep stops in the order given (no auto-optimising) and phones accept only 3 stops,
+// so each route has ≤ 3 stops, ordered nearest-next from the start, and returns there.
+const DAY_LIMIT_H=14;          // longest acceptable day (start ~5 AM)
+const MAX_STOPS=3;
+const ROAD_FACTOR=1.4;         // straight-line → road between nearby stops
+const SPEED=TRIP.speedKmh||35;                // km/h on these hill roads
+function stopQuery(pl){ return gq(pl.n,pl.dist,pl.st); }
+function orderStops(stops){
+  const left=[...stops], out=[]; let cur={lat:ORIGIN.lat,lon:ORIGIN.lon};
+  while(left.length){
+    left.sort((a,b)=>hav(cur.lat,cur.lon,a.lat,a.lon)-hav(cur.lat,cur.lon,b.lat,b.lon));
+    cur=left.shift(); out.push(cur);
+  }
+  return out;
+}
+function routeStats(stops,keepOrder){
+  const o=keepOrder?[...stops]:orderStops(stops);
+  let km=o[0].road+o.at(-1).road;
+  for(let i=1;i<o.length;i++) km+=hav(o[i-1].lat,o[i-1].lon,o[i].lat,o[i].lon)*ROAD_FACTOR;
+  const onsite=o.reduce((a,p)=>a+p.onsite,0);
+  return {stops:o,km:Math.round(km),hrs:Math.round((km/SPEED+onsite)*2)/2,drive:Math.round(km/SPEED*2)/2};
+}
+function routeUrl(stops){
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+ORIGIN_Q+'&destination='+ORIGIN_Q+
+    '&waypoints='+stops.map(p=>encodeURIComponent(stopQuery(p))).join('%7C');
+}
+const ROUTE_SKIP=new Set(TRIP.routeSkip||[]);
+// Hand-picked day trips, used first; the planner fills the rest of the cluster
+const FIXED_DAYS=TRIP.fixedDays||{};
+function planRoutes(cl){
+  const all=PLACES.filter(p=>p.cl===cl&&!ROUTE_SKIP.has(p.n));
+  const far=all.reduce((a,p)=>a+p.road,0)/all.length>150;       // far clusters: one day trip, rest needs an overnight
+  const maxDays=far?1:3;
+  let left=all.sort((a,b)=>(b.p+b.v+b.u)-(a.p+a.v+a.u));         // best places first
+  const routes=[];
+  for(const names of FIXED_DAYS[cl]||[]){
+    const day=names.map(n=>left.find(p=>p.n===n)).filter(Boolean);
+    if(!day.length) continue;
+    routes.push(routeStats(day,true)); left=left.filter(p=>!day.includes(p));   // keep the hand-picked order
+  }
+  while(left.length && routes.length<maxDays){
+    const day=[left[0]];
+    // then add the stops that cost the least extra time (nearby), among the better half of what's left
+    const pool=left.slice(1,Math.max(4,Math.ceil(left.length/2)+1));
+    while(day.length<MAX_STOPS){
+      const base=routeStats(day).hrs;
+      const next=pool.filter(c=>!day.includes(c)).map(c=>({c,h:routeStats([...day,c]).hrs}))
+        .filter(x=>x.h<=DAY_LIMIT_H).sort((a,b)=>(a.h-base)-(b.h-base)||(b.c.p+b.c.v+b.c.u)-(a.c.p+a.c.v+a.c.u))[0];
+      if(!next) break;
+      day.push(next.c);
+    }
+    routes.push(routeStats(day));
+    left=left.filter(p=>!day.includes(p));
+  }
+  return {routes,rest:left,far};
+}
+// Hand-made multi-day plans per cluster (optional)
+const MULTI_DAY=TRIP.multiDay||{};
+function renderRoutes(cl){
+  const box=$('routes');
+  if(!cl){ box.innerHTML=''; return; }
+  const {routes,rest,far}=planRoutes(cl);
+  const row=(title,r,extra,multi)=>`
+    <div class="route">
+      <div class="rt-head"><b>${title}</b>
+        <span class="rt-meta">${r.stops.length} stop${r.stops.length>1?'s':''} · ~${r.km} km round trip · <span class="rt-fuel">fuel ~${rs(fuelFor(r.km))}${FUEL.ppl>1?` (${rs(fuelFor(r.km)/FUEL.ppl)} each)`:''}</span> · ~${r.hrs} h${!multi&&r.hrs>12?' <span class="rt-long">long day, start ~5 AM</span>':''}${extra||''}</span>
+        <a class="rt-go" href="${routeUrl(r.stops)}" target="_blank">Open route in Google Maps ↗</a>
+      </div>
+      <div class="rt-stops">${ORIGIN.name} → ${r.stops.map(p=>`<span class="rt-stop${p.np?' rt-np':''}">${p.n}</span>`).join(' → ')} → ${ORIGIN.name}</div>
+    </div>`;
+  let html=`<div class="rt-title">Day-trip routes for <b>${cl}</b> <span class="rt-note">Round trips from ${ORIGIN.name}, up to 3 stops each, best places first. Times are estimates; Google shows the real drive time.</span></div>`;
+  html+=routes.map((r,i)=>row(routes.length>1?`Day trip ${i+1}`:'One-day route',r)).join('');
+  if(rest.length) html+=`<div class="rt-rest">${far?'Too far to add to a day trip':'Also in this cluster'}: ${rest.map(p=>p.n).join(' · ')}${far?'. Combine them on an overnight stay.':''}</div>`;
+  const md=MULTI_DAY[cl];
+  if(md){
+    const stops=md.names.map(n=>PLACES.find(p=>p.n===n)).filter(Boolean);
+    const r=routeStats(stops);
+    html+=row(md.label,r,' total, split over 2 days',true);
+  }
+  box.innerHTML=html;
+}
+
+// ---------- Ranking factors (toggle on/off + weight) ----------
+let sortKey='rank', sortDir=1;
+const $=id=>document.getElementById(id);
+const FACTORS=[
+  {k:'wp', label:'Popularity',   def:4, col:'p',    val:pl=>pl.p},
+  {k:'wv', label:'Nature/views', def:4, col:'v',    val:pl=>pl.v},
+  {k:'ws', label:'Safety',       def:3, col:'s',    val:pl=>pl.s},
+  {k:'wu', label:'Uniqueness',   def:3, col:'u',    val:pl=>pl.u},
+  {k:'wse',label:'Season fit',   def:3, col:'sfit', val:pl=>pl.sfit}
+];
+const PRESETS={   // weight per factor; 0 = switched off
+  balanced:{wp:4,wv:4,ws:3,wu:3,wse:3},
+  nature:  {wp:1,wv:10,ws:3,wu:3,wse:6},
+  family:  {wp:5,wv:4,ws:10,wu:1,wse:3},
+  gems:    {wp:0,wv:6,ws:3,wu:8,wse:3},
+  famous:  {wp:10,wv:3,ws:0,wu:2,wse:0}
+};
+$('factors').innerHTML=FACTORS.map(f=>`<label class="factor" id="fx_${f.k}">
+  <input type="checkbox" id="on_${f.k}" checked><span>${f.label}</span>
+  <input type="range" id="${f.k}" min="1" max="10" value="${f.def}"><b id="${f.k}v">${f.def}</b></label>`).join('');
+
+function activeWeights(){
+  return FACTORS.map(f=>({...f,on:$('on_'+f.k).checked,w:+$(f.k).value})).filter(f=>f.on);
+}
+function computeRanks(){
+  const act=activeWeights(), tot=act.reduce((a,f)=>a+f.w,0), m=TRAVEL_MONTH;
+  PLACES.forEach(pl=>{
+    pl.sfit=seasonFit(pl,m);
+    pl.score=tot? Math.round(act.reduce((a,f)=>a+f.w*f.val(pl),0)/tot*10)/10 : 0;
+  });
+  [...PLACES].sort((a,b)=>a.np-b.np||b.score-a.score||a.road-b.road).forEach((pl,i)=>pl.rank=i+1);
+}
+
+// ---------- Filters ----------
+const FILTER_DEFAULTS={q:'',cat:'',cluster:'',time:'99',walkf:'',maxkm:String(TRIP.defaultMaxKm||RANGE),minsafe:'1',inseason:false};
+function activeFilterCount(){
+  return ['cat','time','walkf','maxkm','minsafe'].filter(k=>$(k).value!==FILTER_DEFAULTS[k]).length + ($('inseason').checked?1:0);
+}
+
+// ---------- Save / restore settings ----------
+const LS=SLUG+'-ranking-v1';
+function saveSettings(){
+  const st={filters:{},factors:{},preset:$('preset').value};
+  Object.keys(FILTER_DEFAULTS).forEach(k=>st.filters[k]=k==='inseason'?$(k).checked:$(k).value);
+  FACTORS.forEach(f=>st.factors[f.k]={on:$('on_'+f.k).checked,w:$(f.k).value});
+  try{ localStorage.setItem(LS,JSON.stringify(st)); }catch(e){}
+}
+function loadSettings(){
+  let st; try{ st=JSON.parse(localStorage.getItem(LS)); }catch(e){}
+  if(!st) return;
+  Object.entries(st.filters||{}).forEach(([k,v])=>{ if(!$(k)) return; if(k==='inseason') $(k).checked=v; else $(k).value=v; });
+  Object.entries(st.factors||{}).forEach(([k,v])=>{ if(!$(k)) return; $('on_'+k).checked=v.on; $(k).value=v.w; });
+  $('preset').value=st.preset||'';
+}
+function applyPreset(name){
+  const p=PRESETS[name]; if(!p) return;
+  FACTORS.forEach(f=>{ const w=p[f.k]; $('on_'+f.k).checked=w>0; $(f.k).value=w>0?w:f.def; });
+}
+function resetAll(){
+  Object.entries(FILTER_DEFAULTS).forEach(([k,v])=>{ if(k==='inseason') $(k).checked=v; else $(k).value=v; });
+  applyPreset('balanced'); $('preset').value='balanced';
+  sortKey='rank'; sortDir=1;
+}
+const POPS=[['filtersPanel','tgFilters'],['rankPanel','tgRank'],['fuelPanel','tgFuel']];
+function togglePanel(panel,btn,show){
+  const p=$(panel), open=show===undefined? p.classList.contains('hidden') : show;
+  if(open) POPS.forEach(([pp,bb])=>{ if(pp!==panel){ $(pp).classList.add('hidden'); $(bb).setAttribute('aria-expanded','false'); } });
+  p.classList.toggle('hidden',!open); $(btn).setAttribute('aria-expanded',String(open));
+}
+function closePops(){ POPS.forEach(([p,b])=>togglePanel(p,b,false)); }
+
+// ---------- Fuel cost ----------
+const FUEL_DEFAULTS={mil:TRIP.fuel?.mileage||15,price:TRIP.fuel?.price||100,ppl:TRIP.fuel?.people||4};
+const FUEL_LS=SLUG+'-fuel-v1';
+const FUEL={...FUEL_DEFAULTS};
+try{ Object.assign(FUEL,JSON.parse(localStorage.getItem(FUEL_LS))||{}); }catch(e){}
+const CUR_DEC=(TRIP.fuel?.price||100)<20?2:0;   // cents for currencies with small fuel prices (€, $, £)
+function rs(x){ return CUR+Number(x).toLocaleString(TRIP.locale||'en-IN',{minimumFractionDigits:CUR_DEC,maximumFractionDigits:CUR_DEC}); }
+function fuelFor(km){ return km/FUEL.mil*FUEL.price; }
+function readFuel(){
+  const n=(id,lo,hi,d)=>{ const v=parseFloat($(id).value); return isFinite(v)&&v>=lo&&v<=hi?v:d; };
+  FUEL.mil=n('fuelMil',3,60,FUEL_DEFAULTS.mil); FUEL.price=n('fuelPrice',50,200,FUEL_DEFAULTS.price); FUEL.ppl=Math.round(n('fuelPpl',1,20,FUEL_DEFAULTS.ppl));
+  try{ localStorage.setItem(FUEL_LS,JSON.stringify(FUEL)); }catch(e){}
+}
+$('fuelMil').value=FUEL.mil; $('fuelPrice').value=FUEL.price; $('fuelPpl').value=FUEL.ppl;
+
+// ---------- Render ----------
+function render(){
+  PLACES.forEach(p=>p.fuel=fuelFor(p.road*2));
+  ['maxkm','minsafe'].forEach(k=>$(k+'v').textContent=$(k).value);
+  FACTORS.forEach(f=>{
+    const on=$('on_'+f.k).checked;
+    $(f.k+'v').textContent=$(f.k).value; $(f.k).disabled=!on;
+    $('fx_'+f.k).classList.toggle('off',!on);
+    const th=document.querySelector('th[data-k="'+f.col+'"]'); if(th) th.style.opacity=on?'':'.45';
+  });
+  computeRanks();
+  const act=activeWeights(), fc=activeFilterCount();
+  $('rCount').textContent=act.length; $('fCount').textContent=fc||'';
+  const chips=[];
+  const opt=(id)=>$(id).options? [...$(id).options].find(o=>o.value===$(id).value)?.text : '';
+  if($('cat').value) chips.push(['cat',opt('cat')]);
+  if($('time').value!=='99') chips.push(['time','Time '+opt('time')]);
+  if($('maxkm').value!==FILTER_DEFAULTS.maxkm) chips.push(['maxkm','≤ '+$('maxkm').value+' km']);
+  if($('minsafe').value!=='1') chips.push(['minsafe','Safety ≥ '+$('minsafe').value]);
+  if($('walkf').value) chips.push(['walkf','Walking: '+opt('walkf')]);
+  if($('inseason').checked) chips.push(['inseason','In season only']);
+  if($('q').value) chips.push(['q','"'+$('q').value+'"']);
+  $('summary').innerHTML=(act.length?'':'<span class="chip warn">No ranking factors selected: open Ranking ▾</span>')+
+    chips.map(([k,t])=>`<span class="chip">${t}<button data-clear="${k}" title="Remove">×</button></span>`).join('');
+
+  const q=$('q').value.toLowerCase(), cat=$('cat').value, max=+$('maxkm').value, cl=$('cluster').value,
+        minS=+$('minsafe').value, maxH=+$('time').value, inSeason=$('inseason').checked;
+  const [wLo,wHi]=($('walkf').value||'0-3').split('-').map(Number);
+  const walkOk=pl=>pl.walk>=wLo&&pl.walk<=wHi;
+  const passOther=pl=>walkOk(pl)&&(!cat||pl.c===cat)&&pl.road<=max&&pl.s>=minS&&pl.hrs<=maxH&&(!inSeason||pl.sfit===10)
+    &&(!q||(pl.n+' '+pl.dist+' '+ST[pl.st]+' '+pl.desc+' '+pl.cl).toLowerCase().includes(q));
+  const base=PLACES.filter(passOther);
+  $('cpills').innerHTML=`<button class="cpill${cl?'':' on'}" data-cl="" role="radio" aria-checked="${!cl}">All<span class="n">${base.length}</span></button>`+
+    CLUSTERS.map(c=>{ const n=base.filter(p=>p.cl===c).length;
+      const np=NOT_PREFERRED.has(c);
+      return `${np&&!NOT_PREFERRED.has(CLUSTERS[CLUSTERS.indexOf(c)-1])?'<span class="csep"></span>':''}<button class="cpill${cl===c?' on':''}${n?'':' empty'}${np?' np-pill':''}" data-cl="${c}" role="radio" aria-checked="${cl===c}"${np?' title="Not preferred"':''}>${np?'⊘ ':''}${c}<span class="n">${n}</span></button>`; }).join('');
+  renderRoutes(cl);
+  const rows=PLACES.filter(pl=>walkOk(pl)&&(!cat||pl.c===cat)&&(!cl||pl.cl===cl)&&pl.road<=max&&pl.s>=minS&&pl.hrs<=maxH&&(!inSeason||pl.sfit===10)
+    &&(!q||(pl.n+' '+pl.dist+' '+ST[pl.st]+' '+pl.desc+' '+pl.cl).toLowerCase().includes(q)));
+  rows.sort((a,b)=>{ if(a.np!==b.np) return a.np-b.np; const x=a[sortKey],y=b[sortKey];return (typeof x==='string'?x.localeCompare(y):x-y)*sortDir;});
+  const vis=new Set(rows.map(r=>r.id));
+  PLACES.forEach(pl=>{
+    const m=markers[pl.id];
+    m.bindPopup(popup(pl));
+    if(vis.has(pl.id)){ if(!map.hasLayer(m)) m.addTo(map);} else if(map.hasLayer(m)) map.removeLayer(m);
+  });
+  $('tb').innerHTML=rows.map(pl=>`
+    <tr class="${pl.np?'notpref':''}">
+      <td class="rank">${pl.rank}</td>
+      <td><div class="nrow"><span class="name" data-id="${pl.id}">${pl.n}</span>${pl.np?'<span class="np" title="This cluster is marked as not preferred">Not preferred</span>':''}<a class="ph" href="${pl.img}" target="_blank" title="${SEASON_WORD[0].toUpperCase()+SEASON_WORD.slice(1)} photos on Google Images">📷 Photos</a></div><div class="desc">${pl.dist}, ${ST[pl.st]} — ${pl.desc}</div></td>
+      <td><span class="tag" style="background:${CATS[pl.c].color}">${CATS[pl.c].label}</span></td>
+      <td>${pl.road}${pl.road>RANGE?` <span title="Beyond ${RANGE} km" style="color:#b45309">⚠</span>`:''}</td>
+      <td style="white-space:nowrap">${timeLabel(pl.hrs)}<div class="desc">~${pl.hrs} h</div></td>
+      <td class="fuel" style="white-space:nowrap"><b>${rs(pl.fuel)}</b>${FUEL.ppl>1?`<div class="desc">${rs(pl.fuel/FUEL.ppl)} each</div>`:''}</td>
+      <td><a href="#" class="clink" data-cl="${pl.cl}">${pl.cl}</a></td>
+      <td>${pl.p}</td>
+      <td>${pl.v}</td>
+      <td>${pl.u}</td>
+      <td style="white-space:nowrap">${safeTxt(pl.s)}</td>
+      <td title="${pl.walkNote}"><span class="walk w${pl.walk}">${WALK_LBL[pl.walk]}</span>${pl.walk>=2?`<div class="desc">${pl.walkNote}</div>`:''}</td>
+      <td>${crowdTxt(pl.cr)}<div class="desc">${pl.cr}/10</div></td>
+      <td><span class="score">${pl.score.toFixed(1)}</span><br><span class="bar" style="width:${pl.score*5}px"></span></td>
+      <td class="links"><a href="${pl.maps}" target="_blank">Maps</a><a href="${pl.dir}" target="_blank">Directions</a></td>
+    </tr>`).join('');
+  $('cards').innerHTML=rows.map(cardHTML).join('');
+  $('msort').value=['rank','road','hrs','v','p','s','fuel'].includes(sortKey)?sortKey:'rank';
+  const within=rows.filter(r=>r.road<=RANGE).length;
+  $('stat').textContent=`${rows.length} shown · ${within} within ${RANGE} km`;
+  saveSettings();
+}
+
+// ---------- Events ----------
+document.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{
+  const k=th.dataset.k;
+  if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=['score','p','v','u','s'].includes(k)?-1:1;}
+  render();
+}));
+['q','cat','maxkm','minsafe','time','walkf','inseason'].forEach(id=>$(id).addEventListener('input',render));
+FACTORS.forEach(f=>['on_'+f.k,f.k].forEach(id=>$(id).addEventListener('input',()=>{ $('preset').value=''; render(); })));
+$('preset').addEventListener('input',()=>{ applyPreset($('preset').value); render(); });
+$('reset').addEventListener('click',()=>{ resetAll(); render(); zoomCluster(); });
+$('tgFilters').addEventListener('click',e=>{ e.stopPropagation(); togglePanel('filtersPanel','tgFilters'); });
+$('tgRank').addEventListener('click',e=>{ e.stopPropagation(); togglePanel('rankPanel','tgRank'); });
+$('tgFuel').addEventListener('click',e=>{ e.stopPropagation(); togglePanel('fuelPanel','tgFuel'); });
+['fuelMil','fuelPrice','fuelPpl'].forEach(id=>$(id).addEventListener('input',()=>{ readFuel(); render(); }));
+POPS.forEach(([p])=>$(p).addEventListener('click',e=>e.stopPropagation()));
+document.addEventListener('click',closePops);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePops(); });
+$('summary').addEventListener('click',e=>{
+  const k=e.target.dataset?.clear; if(!k) return;
+  if(k==='inseason') $(k).checked=false; else $(k).value=FILTER_DEFAULTS[k];
+  render(); if(k==='cluster') zoomCluster();
+});
+function zoomCluster(){
+  const cl=$('cluster').value;
+  const pts=PLACES.filter(p=>!cl||p.cl===cl).map(p=>[p.lat,p.lon]);
+  if(cl) pts.push([ORIGIN.lat,ORIGIN.lon]);
+  map.fitBounds(pts,{padding:[30,30],maxZoom:11});
+}
+$('cpills').addEventListener('click',e=>{
+  const b=e.target.closest('.cpill'); if(!b) return;
+  $('cluster').value=b.dataset.cl; render(); zoomCluster();
+  if(matchMedia('(max-width:720px)').matches){ const target=(b.dataset.cl? $('routes') : $('cards')); requestAnimationFrame(()=>{ const bar=$('cpills').closest('.clusterbar').offsetHeight; const y=target.getBoundingClientRect().top+scrollY-bar-6; if(scrollY>y) window.scrollTo({top:y}); }); }
+  b.scrollIntoView&&$('cpills').querySelector('.cpill.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+});
+function setMapView(on){ document.body.classList.toggle('show-map',on); $('mtoggle').textContent=on?'List':'Map'; if(on) setTimeout(()=>map.invalidateSize(),50); else window.scrollTo({top:0}); }
+document.querySelectorAll('.pdone').forEach(b=>b.addEventListener('click',closePops));
+$('mtoggle').addEventListener('click',()=>setMapView(!document.body.classList.contains('show-map')));
+$('msort').addEventListener('input',()=>{ const k=$('msort').value; sortKey=k; sortDir=['v','p','s'].includes(k)?-1:1; render(); });
+$('cards').addEventListener('click',e=>{
+  const c=e.target.closest('.clink');
+  if(c){ e.preventDefault(); $('cluster').value=c.dataset.cl; render(); zoomCluster(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const el=e.target.closest('.name'); if(!el) return;
+  const pl=PLACES[+el.dataset.id];
+  setMapView(true);
+  setTimeout(()=>{ map.flyTo([pl.lat,pl.lon],11,{duration:.8}); markers[pl.id].openPopup(); },120);
+});
+$('tb').addEventListener('click',e=>{
+  const c=e.target.closest('.clink');
+  if(c){ e.preventDefault(); $('cluster').value=c.dataset.cl; render(); zoomCluster(); return; }
+  const el=e.target.closest('.name'); if(!el) return;
+  const pl=PLACES[+el.dataset.id];
+  map.flyTo([pl.lat,pl.lon],11,{duration:.8});
+  markers[pl.id].openPopup();
+  document.getElementById('map').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+// ---------- Trip-specific labels ----------
+document.querySelectorAll('.oname').forEach(e=>e.textContent=ORIGIN.name);
+document.querySelectorAll('.cur').forEach(e=>e.textContent=CUR);
+document.querySelectorAll('.rangekm').forEach(e=>e.textContent=RANGE);
+document.querySelectorAll('.tmon').forEach(e=>e.textContent=MON[TRAVEL_MONTH-1]);
+document.querySelectorAll('.tmon-long').forEach(e=>e.textContent=MONTH_LONG[TRAVEL_MONTH-1]);
+$('fuelNote').textContent=TRIP.fuel?.note||'';
+{ const mx=Math.ceil(Math.max(RANGE,...PLACES.map(p=>p.road))/10)*10+10; $('maxkm').max=mx; $('maxkm').value=FILTER_DEFAULTS.maxkm; $('maxkmv').textContent=FILTER_DEFAULTS.maxkm; }
+$('footnote').innerHTML=[
+  '* <b>Road km</b> is '+(TRIP.roadSource==='google'?'the Google Maps driving distance from '+esc(ORIGIN.name)+' (fastest route).':'an estimate from straight-line distance; use <b>Directions</b> for the real route.')+' All ratings are 1–10 estimates.',
+  '<b>Fuel</b> is the round-trip fuel cost, from your mileage and fuel price (set them under Fuel); routes use their full loop distance.',
+  '<b>Time</b> is the total outing: round-trip driving at ~'+(TRIP.speedKmh||35)+' km/h, plus time on site.',
+  '<b>Safety</b>: green means no special concerns, amber means remote (go with locals or start early), red means check local advisories first.',
+  '<b>Walking</b>: Drive-up = little or no walking, Short walk = a few minutes or some steps, Moderate = many steps or 1–2 km, Trek = steep climb or several km.',
+  '<b>Crowd</b> is how busy it gets in '+MONTH_LONG[TRAVEL_MONTH-1]+'.',
+  ...(TRIP.notes||[]).map(esc)
+].join(' ');
+function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+$('preset').value='balanced';
+loadSettings();
+render();
+if($('cluster').value) zoomCluster();
+
+</script>
+</body>
+</html>

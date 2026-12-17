@@ -1,0 +1,1222 @@
+{
+  "title": "Tourist places around Mahendragiri",
+  "originLabel": "Mahendragiri (Gajapati, Odisha)",
+  "slug": "mahendragiri",
+  "origin": {
+    "name": "Mahendragiri",
+    "query": "Mahendragiri, Odisha",
+    "lat": 18.9778,
+    "lon": 84.37
+  },
+  "rangeKm": 150,
+  "defaultMaxKm": 190,
+  "travelMonth": 12,
+  "speedKmh": 40,
+  "roadSource": "google",
+  "currency": "₹",
+  "fuel": {
+    "mileage": 15,
+    "price": 110,
+    "people": 4,
+    "note": "Petrol in Odisha was about ₹110/litre in Dec 2026 (Gajapati ₹110.48 in May 2026); Andhra Pradesh is similar. A hatchback does ~15–18 km/l, an SUV ~10–13; the Mahendragiri ghat road uses more."
+  },
+  "pinnedClusters": [
+    "Mahendragiri hilltop",
+    "Berhampur–Gopalpur"
+  ],
+  "notPreferred": [],
+  "routeSkip": [
+    "Kalijai Island Temple",
+    "Rushikulya turtle nesting (Feb–Mar)"
+  ],
+  "multiDay": {
+    "Chandragiri–Daringbadi hills": {
+      "label": "2-day hills trip (stay in Daringbadi or Taptapani)",
+      "names": [
+        "Padmasambhava Monastery, Jeerango",
+        "Khasada Waterfall",
+        "Daringbadi"
+      ]
+    },
+    "Chilika south": {
+      "label": "2-day Chilika trip (stay at Rambha or Barkul Panthanivas; boat to Kalijai from Barkul)",
+      "names": [
+        "Rambha (Chilika)",
+        "Nirmaljhar",
+        "Barkul (Chilika)"
+      ]
+    }
+  },
+  "notes": [
+    "Mahendragiri itself: the road climbs a forested ghat; start descending well before dark and carry warm clothes in December (night temperatures can drop below 10 °C on top).",
+    "Kalijai is an island temple in Chilika: drive to Barkul or Balugaon and take a boat (about 1 hour each way).",
+    "Olive Ridley turtles nest at Rushikulya mainly in February–March, so it is out of season in December.",
+    "Remote interior Gajapati (Mohana, R. Udayagiri blocks) has poor phone signal: go by day and ask locally about road conditions."
+  ],
+  "places": [
+    {
+      "name": "Kunti Temple (Gokarneswar)",
+      "cat": "T",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 18.9642,
+      "lon": 84.3696,
+      "roadKm": 2.1,
+      "gmapsName": "Kunti Temple",
+      "popularity": 7,
+      "views": 9,
+      "safety": 8,
+      "uniqueness": 8,
+      "crowd": 4,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Mahendragiri hilltop",
+      "desc": "Old stone temple on top of Mahendragiri (1,501 m), one of the Pandava-legend shrines; busiest at Maha Shivaratri.",
+      "walk": [
+        1,
+        "Short walk from the parking area"
+      ]
+    },
+    {
+      "name": "Bhima Temple",
+      "cat": "T",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 18.9674,
+      "lon": 84.3656,
+      "roadKm": 1.3,
+      "popularity": 6,
+      "views": 9,
+      "safety": 7,
+      "uniqueness": 8,
+      "crowd": 3,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Mahendragiri hilltop",
+      "desc": "Rough temple built of a handful of huge stone blocks near the summit, with wide views over the Eastern Ghats.",
+      "walk": [
+        2,
+        "Forest path and steps between the hilltop temples"
+      ]
+    },
+    {
+      "name": "Yudhisthira Temple",
+      "cat": "T",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 18.9669,
+      "lon": 84.3685,
+      "roadKm": 1.4,
+      "gmapsName": "Yudhisthir Temple Mahendragiri",
+      "popularity": 5,
+      "views": 8,
+      "safety": 7,
+      "uniqueness": 7,
+      "crowd": 3,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 0.5,
+      "cluster": "Mahendragiri hilltop",
+      "desc": "Small stone shrine on the summit trail; the path to Bhima Temple starts here.",
+      "walk": [
+        2,
+        "Forest path and steps between the hilltop temples"
+      ]
+    },
+    {
+      "name": "Gandahati Waterfall",
+      "cat": "W",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 18.8893,
+      "lon": 84.2701,
+      "roadKm": 28.3,
+      "gmapsName": "Gandahathi Waterfall",
+      "popularity": 7,
+      "views": 8,
+      "safety": 8,
+      "uniqueness": 5,
+      "crowd": 5,
+      "bestMonths": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        1
+      ],
+      "hoursOnSite": 2,
+      "cluster": "Paralakhemundi–Gandahati",
+      "desc": "Gajapati's best-known waterfall, in a forest eco-park about 30 km from Paralakhemundi; a popular winter picnic spot.",
+      "walk": [
+        1,
+        "Short walk and steps from the parking"
+      ]
+    },
+    {
+      "name": "Gudguda Waterfall",
+      "cat": "W",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 18.9504,
+      "lon": 84.2083,
+      "roadKm": 27.4,
+      "gmapsName": "Gudguda Waterfall,raghunathpur, Gajapati",
+      "popularity": 3,
+      "views": 7,
+      "safety": 6,
+      "uniqueness": 4,
+      "crowd": 2,
+      "bestMonths": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Paralakhemundi–Gandahati",
+      "desc": "Little-known forest waterfall in rural Gajapati; flow drops by late winter. Remote, so go with a local.",
+      "walk": [
+        2,
+        "Rough walk down to the pool"
+      ]
+    },
+    {
+      "name": "Gajapati Palace, Paralakhemundi",
+      "cat": "H",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 18.7786,
+      "lon": 84.0869,
+      "roadKm": 52.5,
+      "gmapsName": "Gajapati Palace",
+      "popularity": 6,
+      "views": 5,
+      "safety": 9,
+      "uniqueness": 6,
+      "crowd": 3,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Paralakhemundi–Gandahati",
+      "desc": "Palace of the Paralakhemundi Gajapati rulers (also called B N Palace); mostly seen from outside.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Jagannath Temple, Paralakhemundi",
+      "cat": "T",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 18.7782,
+      "lon": 84.0876,
+      "roadKm": 52.5,
+      "gmapsName": "Jagannath Temple",
+      "popularity": 5,
+      "views": 3,
+      "safety": 9,
+      "uniqueness": 3,
+      "crowd": 4,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 0.5,
+      "cluster": "Paralakhemundi–Gandahati",
+      "desc": "Main Jagannath shrine of the district town, beside the palace.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Neelamani Durga Temple, Pathapatnam",
+      "cat": "T",
+      "district": "Srikakulam",
+      "region": "Andhra Pradesh",
+      "lat": 18.7395,
+      "lon": 84.0797,
+      "roadKm": 55.7,
+      "gmapsName": "Neelamani Durgamma Temple",
+      "popularity": 6,
+      "views": 3,
+      "safety": 9,
+      "uniqueness": 4,
+      "crowd": 5,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Paralakhemundi–Gandahati",
+      "desc": "Much-visited goddess temple in Pathapatnam, just across the border from Paralakhemundi.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Mandasa Vasudeva Temple",
+      "cat": "T",
+      "district": "Srikakulam",
+      "region": "Andhra Pradesh",
+      "lat": 18.8804,
+      "lon": 84.459,
+      "roadKm": 44.2,
+      "gmapsName": "Mandasa Vasudeva Perumal Temple.",
+      "popularity": 4,
+      "views": 4,
+      "safety": 9,
+      "uniqueness": 5,
+      "crowd": 2,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Mandasa–Baruva coast",
+      "desc": "Old Vishnu temple in Mandasa, the former zamindari town at the foot of Mahendragiri.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Baruva Beach",
+      "cat": "P",
+      "district": "Srikakulam",
+      "region": "Andhra Pradesh",
+      "lat": 18.8816,
+      "lon": 84.5962,
+      "roadKm": 61.4,
+      "popularity": 6,
+      "views": 8,
+      "safety": 7,
+      "uniqueness": 6,
+      "crowd": 4,
+      "bestMonths": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 2,
+      "cluster": "Mandasa–Baruva coast",
+      "desc": "Former British port where the Mahendratanaya river meets the sea, among coconut groves; strong currents, so don't swim.",
+      "walk": [
+        1,
+        "Walk on the sand"
+      ]
+    },
+    {
+      "name": "Telineelapuram Bird Sanctuary",
+      "cat": "F",
+      "district": "Srikakulam",
+      "region": "Andhra Pradesh",
+      "lat": 18.5737,
+      "lon": 84.265,
+      "roadKm": 74.4,
+      "gmapsName": "Telineelapuram Bird Nesting Area",
+      "popularity": 5,
+      "views": 6,
+      "safety": 9,
+      "uniqueness": 8,
+      "crowd": 2,
+      "bestMonths": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Mandasa–Baruva coast",
+      "desc": "Village trees where Spot-billed Pelicans and Painted Storks nest each winter; December is peak season.",
+      "walk": [
+        1,
+        "Short walk to the watchtower"
+      ]
+    },
+    {
+      "name": "Srimukhalingam Temple",
+      "cat": "T",
+      "district": "Srikakulam",
+      "region": "Andhra Pradesh",
+      "lat": 18.5948,
+      "lon": 83.9634,
+      "roadKm": 83.1,
+      "gmapsName": "Shri Mukhalingeshwara Swamy Temple",
+      "popularity": 6,
+      "views": 4,
+      "safety": 9,
+      "uniqueness": 8,
+      "crowd": 4,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Srikakulam temples",
+      "desc": "Eastern Ganga-era Shiva temples on the Vamsadhara, a fine example of early Kalinga architecture.",
+      "walk": [
+        1,
+        "Walking between the temple group"
+      ]
+    },
+    {
+      "name": "Salihundam Buddhist Site",
+      "cat": "H",
+      "district": "Srikakulam",
+      "region": "Andhra Pradesh",
+      "lat": 18.3326,
+      "lon": 84.0448,
+      "roadKm": 114,
+      "gmapsName": "Salihundam Buddhist Heritage Site",
+      "popularity": 5,
+      "views": 7,
+      "safety": 9,
+      "uniqueness": 7,
+      "crowd": 2,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Srikakulam temples",
+      "desc": "Hilltop ruins of stupas and chaityas above the Vamsadhara river, where Tara and Marichi images were found.",
+      "walk": [
+        2,
+        "Steps up the hill"
+      ]
+    },
+    {
+      "name": "Arasavalli Sun Temple",
+      "cat": "T",
+      "district": "Srikakulam",
+      "region": "Andhra Pradesh",
+      "lat": 18.288,
+      "lon": 83.9135,
+      "roadKm": 119,
+      "gmapsName": "Sri Sri Sri Suryanarayana Swamy Vari Devasthanam, Arasavilli, Srikakulam",
+      "popularity": 8,
+      "views": 3,
+      "safety": 9,
+      "uniqueness": 8,
+      "crowd": 6,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Srikakulam temples",
+      "desc": "One of India's few living Sun temples, with roots in the 7th century; very busy at Ratha Saptami (Jan–Feb).",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Srikurmam Temple",
+      "cat": "T",
+      "district": "Srikakulam",
+      "region": "Andhra Pradesh",
+      "lat": 18.27,
+      "lon": 84.0065,
+      "roadKm": 123,
+      "gmapsName": "Sri Kurmanatha Swamy temple",
+      "popularity": 7,
+      "views": 4,
+      "safety": 9,
+      "uniqueness": 9,
+      "crowd": 5,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Srikakulam temples",
+      "desc": "Rare temple to Vishnu's tortoise (Kurma) form, with a sacred tank and a star-tortoise enclosure.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Kalingapatnam Beach",
+      "cat": "P",
+      "district": "Srikakulam",
+      "region": "Andhra Pradesh",
+      "lat": 18.337,
+      "lon": 84.1272,
+      "roadKm": 123,
+      "popularity": 5,
+      "views": 7,
+      "safety": 7,
+      "uniqueness": 5,
+      "crowd": 3,
+      "bestMonths": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Srikakulam temples",
+      "desc": "Old port at the Vamsadhara river mouth with a lighthouse; rough surf, so don't swim.",
+      "walk": [
+        1,
+        "Walk on the sand"
+      ]
+    },
+    {
+      "name": "Padmasambhava Monastery, Jeerango",
+      "cat": "T",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 19.2733,
+      "lon": 84.2633,
+      "roadKm": 68.5,
+      "gmapsName": "Padma Sambhava Maha Vihara Monastery, Jeerango",
+      "popularity": 8,
+      "views": 8,
+      "safety": 7,
+      "uniqueness": 9,
+      "crowd": 4,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Chandragiri–Daringbadi hills",
+      "desc": "Large Tibetan Buddhist monastery in the Chandragiri hills, inaugurated by the Dalai Lama in 2010, beside a Tibetan settlement.",
+      "walk": [
+        1,
+        "Steps and walking around the monastery"
+      ]
+    },
+    {
+      "name": "Khasada Waterfall",
+      "cat": "W",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 19.2559,
+      "lon": 84.2332,
+      "roadKm": 70.7,
+      "popularity": 5,
+      "views": 8,
+      "safety": 6,
+      "uniqueness": 5,
+      "crowd": 3,
+      "bestMonths": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        1
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Chandragiri–Daringbadi hills",
+      "desc": "Forest waterfall about 13 km from Chandragiri, a favourite picnic spot; remote, with weak phone signal.",
+      "walk": [
+        2,
+        "Rocky walk down to the falls"
+      ]
+    },
+    {
+      "name": "Mankadadia Waterfall",
+      "cat": "W",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 19.1938,
+      "lon": 84.3455,
+      "roadKm": 64.9,
+      "gmapsName": "Mankadadian Waterfall",
+      "popularity": 4,
+      "views": 7,
+      "safety": 6,
+      "uniqueness": 4,
+      "crowd": 2,
+      "bestMonths": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Chandragiri–Daringbadi hills",
+      "desc": "Waterfall near R. Udayagiri and Kankada village; road access is poor in places.",
+      "walk": [
+        2,
+        "Rough path to the falls"
+      ]
+    },
+    {
+      "name": "Harabhangi Dam",
+      "cat": "D",
+      "district": "Gajapati",
+      "region": "Odisha",
+      "lat": 19.514,
+      "lon": 84.1329,
+      "roadKm": 119,
+      "popularity": 4,
+      "views": 7,
+      "safety": 7,
+      "uniqueness": 3,
+      "crowd": 2,
+      "bestMonths": [
+        9,
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Chandragiri–Daringbadi hills",
+      "desc": "Irrigation reservoir ringed by hills near Adava in north Gajapati.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Taptapani Hot Spring",
+      "cat": "F",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.4847,
+      "lon": 84.3937,
+      "roadKm": 99.8,
+      "popularity": 7,
+      "views": 6,
+      "safety": 9,
+      "uniqueness": 8,
+      "crowd": 5,
+      "bestMonths": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Chandragiri–Daringbadi hills",
+      "desc": "Sulphur hot spring in the forested ghats with a bathing tank and goddess shrine; best in the cold months.",
+      "walk": [
+        1,
+        "Short walk from the road"
+      ]
+    },
+    {
+      "name": "Daringbadi",
+      "cat": "P",
+      "district": "Kandhamal",
+      "region": "Odisha",
+      "lat": 19.9037,
+      "lon": 84.1303,
+      "roadKm": 183,
+      "popularity": 8,
+      "views": 9,
+      "safety": 8,
+      "uniqueness": 8,
+      "crowd": 7,
+      "bestMonths": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 5,
+      "cluster": "Chandragiri–Daringbadi hills",
+      "desc": "Hill station called the 'Kashmir of Odisha', with pine forests, coffee gardens and frosty mornings in December–January.",
+      "walk": [
+        1,
+        "Short walks at viewpoints"
+      ]
+    },
+    {
+      "name": "Maa Budhi Thakurani Temple, Berhampur",
+      "cat": "T",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.3134,
+      "lon": 84.7779,
+      "roadKm": 84.2,
+      "gmapsName": "Shree Maa Budhi Thakurani Temple",
+      "popularity": 7,
+      "views": 3,
+      "safety": 9,
+      "uniqueness": 6,
+      "crowd": 6,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Berhampur–Gopalpur",
+      "desc": "Shrine of Berhampur's presiding goddess, centre of the Thakurani Yatra held every two years.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Maa Mahuri Kalua Temple",
+      "cat": "T",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.3397,
+      "lon": 84.7109,
+      "roadKm": 92.2,
+      "gmapsName": "Shree Maa Mahuri Kalua Temple",
+      "popularity": 6,
+      "views": 6,
+      "safety": 9,
+      "uniqueness": 5,
+      "crowd": 5,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Berhampur–Gopalpur",
+      "desc": "Shakti shrine in green hills just outside Berhampur.",
+      "walk": [
+        1,
+        "Some steps"
+      ]
+    },
+    {
+      "name": "Siddha Bhairavi Temple, Mantridi",
+      "cat": "T",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.1869,
+      "lon": 84.7691,
+      "roadKm": 76.6,
+      "gmapsName": "Maa Sidhhabhairabi Temple & Jagannath Templeple, Haradanga",
+      "popularity": 6,
+      "views": 4,
+      "safety": 9,
+      "uniqueness": 5,
+      "crowd": 5,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Berhampur–Gopalpur",
+      "desc": "Popular goddess temple at Mantridi on the Berhampur–Ichchapuram road.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Sonapur Beach",
+      "cat": "P",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.0868,
+      "lon": 84.7697,
+      "roadKm": 79.2,
+      "popularity": 4,
+      "views": 7,
+      "safety": 7,
+      "uniqueness": 4,
+      "crowd": 3,
+      "bestMonths": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Berhampur–Gopalpur",
+      "desc": "Quiet beach where the Bahuda river meets the sea near the Odisha–Andhra border; don't swim in rough surf.",
+      "walk": [
+        1,
+        "Walk on the sand"
+      ]
+    },
+    {
+      "name": "Gopalpur Beach",
+      "cat": "P",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.2572,
+      "lon": 84.9093,
+      "roadKm": 97.1,
+      "gmapsName": "Gopalpur Sea Beach",
+      "popularity": 8,
+      "views": 8,
+      "safety": 7,
+      "uniqueness": 6,
+      "crowd": 7,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 2.5,
+      "cluster": "Berhampur–Gopalpur",
+      "desc": "Old colonial port town with a long beach and a lighthouse you can climb; swimming is risky in the strong waves.",
+      "walk": [
+        1,
+        "Walk on the sand; lighthouse stairs optional"
+      ]
+    },
+    {
+      "name": "Arjipalli Beach",
+      "cat": "P",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.3103,
+      "lon": 84.9719,
+      "roadKm": 108,
+      "gmapsName": "Arjipalli Sea Beach",
+      "popularity": 3,
+      "views": 6,
+      "safety": 7,
+      "uniqueness": 4,
+      "crowd": 2,
+      "bestMonths": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Berhampur–Gopalpur",
+      "desc": "Fishing-village beach (also spelt Aryapalli) north of Gopalpur, with colourful boats at dawn.",
+      "walk": [
+        1,
+        "Walk on the sand"
+      ]
+    },
+    {
+      "name": "Maa Tara Tarini Temple",
+      "cat": "T",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.4888,
+      "lon": 84.8991,
+      "roadKm": 115,
+      "gmapsName": "Maa Tara Tarini Mandir",
+      "popularity": 9,
+      "views": 8,
+      "safety": 9,
+      "uniqueness": 8,
+      "crowd": 7,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 2,
+      "cluster": "Rushikulya–Buguda",
+      "desc": "One of the major Adi Shakti Peethas, on Kumari hill above the Rushikulya river; reach it by about 1,000 steps or the ropeway.",
+      "walk": [
+        1,
+        "Ropeway, or ~1,000 steps up"
+      ]
+    },
+    {
+      "name": "Potagada (Ganjam Fort)",
+      "cat": "H",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.3755,
+      "lon": 85.0573,
+      "roadKm": 113,
+      "gmapsName": "Potagada",
+      "popularity": 5,
+      "views": 6,
+      "safety": 8,
+      "uniqueness": 6,
+      "crowd": 2,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Rushikulya–Buguda",
+      "desc": "Ruins of the British fort at Ganjam begun in 1768, near the Rushikulya river mouth.",
+      "walk": [
+        1,
+        "Walking among the ruins"
+      ]
+    },
+    {
+      "name": "Jaugada Ashokan Rock Edict",
+      "cat": "H",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.5227,
+      "lon": 84.831,
+      "roadKm": 118,
+      "gmapsName": "Ashokan Rock Edict Jaugada,Pandia",
+      "popularity": 5,
+      "views": 4,
+      "safety": 9,
+      "uniqueness": 9,
+      "crowd": 1,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Rushikulya–Buguda",
+      "desc": "Ashoka's 3rd-century-BCE rock edicts, including the special Kalinga Edicts, inside an ancient fort site.",
+      "walk": [
+        1,
+        "Short walk"
+      ]
+    },
+    {
+      "name": "Rushikulya turtle nesting (Feb–Mar)",
+      "cat": "F",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.4075,
+      "lon": 85.0656,
+      "roadKm": 115,
+      "gmapsName": "Rushikulya",
+      "popularity": 7,
+      "views": 7,
+      "safety": 8,
+      "uniqueness": 10,
+      "crowd": 2,
+      "bestMonths": [
+        2,
+        3
+      ],
+      "hoursOnSite": 2,
+      "cluster": "Rushikulya–Buguda",
+      "desc": "One of the world's few mass-nesting beaches of the Olive Ridley turtle; out of season in December.",
+      "walk": [
+        1,
+        "Walk on the beach"
+      ]
+    },
+    {
+      "name": "Biranchi Narayan Temple, Buguda",
+      "cat": "T",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.8088,
+      "lon": 84.7942,
+      "roadKm": 145,
+      "gmapsName": "Shree Biranchi Narayan Temple",
+      "popularity": 5,
+      "views": 4,
+      "safety": 9,
+      "uniqueness": 8,
+      "crowd": 2,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Rushikulya–Buguda",
+      "desc": "Early-19th-century Sun temple known for its wooden structure and Ramayana murals.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    },
+    {
+      "name": "Buddhakhol",
+      "cat": "T",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.8204,
+      "lon": 84.8234,
+      "roadKm": 150,
+      "gmapsName": "Budhakhola, Khainchapada, Odisha 761118",
+      "popularity": 4,
+      "views": 7,
+      "safety": 8,
+      "uniqueness": 5,
+      "crowd": 3,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Rushikulya–Buguda",
+      "desc": "Forested hill with Shiva shrines and a stream, 3 km north of Buguda; a winter picnic spot.",
+      "walk": [
+        2,
+        "Steps and forest paths"
+      ]
+    },
+    {
+      "name": "Rambha (Chilika)",
+      "cat": "D",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.5288,
+      "lon": 85.0831,
+      "roadKm": 129,
+      "gmapsName": "Rambha, Odisha 761028",
+      "popularity": 6,
+      "views": 8,
+      "safety": 9,
+      "uniqueness": 7,
+      "crowd": 4,
+      "bestMonths": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 2.5,
+      "cluster": "Chilika south",
+      "desc": "Southern end of Chilika lagoon, with boat rides to Breakfast Island and winter migratory birds.",
+      "walk": [
+        0,
+        "Little or no walking; boat ride"
+      ]
+    },
+    {
+      "name": "Nirmaljhar",
+      "cat": "T",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.6013,
+      "lon": 85.1158,
+      "roadKm": 139,
+      "gmapsName": "Nirmalajhara, Odisha 761028",
+      "popularity": 5,
+      "views": 6,
+      "safety": 9,
+      "uniqueness": 5,
+      "crowd": 4,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Chilika south",
+      "desc": "Perennial hill spring with temples near Khallikote, a favourite picnic spot.",
+      "walk": [
+        1,
+        "Short walk"
+      ]
+    },
+    {
+      "name": "Maa Narayani Temple",
+      "cat": "T",
+      "district": "Ganjam",
+      "region": "Odisha",
+      "lat": 19.6972,
+      "lon": 85.153,
+      "roadKm": 153,
+      "popularity": 6,
+      "views": 7,
+      "safety": 9,
+      "uniqueness": 5,
+      "crowd": 5,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1.5,
+      "cluster": "Chilika south",
+      "desc": "Goddess temple at the foot of the Bhaleri hills with a perennial stream, near Chilika.",
+      "walk": [
+        1,
+        "Some steps"
+      ]
+    },
+    {
+      "name": "Barkul (Chilika)",
+      "cat": "D",
+      "district": "Khordha",
+      "region": "Odisha",
+      "lat": 19.6871,
+      "lon": 85.2094,
+      "roadKm": 154,
+      "gmapsName": "Panthanivas - Kalijai Ghat, Barkul, Odisha",
+      "popularity": 7,
+      "views": 8,
+      "safety": 9,
+      "uniqueness": 7,
+      "crowd": 6,
+      "bestMonths": [
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 3,
+      "cluster": "Chilika south",
+      "desc": "Main boating point on west Chilika (OTDC Panthanivas), for Kalijai Island and the lagoon's winter birds.",
+      "walk": [
+        0,
+        "Little or no walking; boat ride"
+      ]
+    },
+    {
+      "name": "Kalijai Island Temple",
+      "cat": "T",
+      "district": "Khordha",
+      "region": "Odisha",
+      "lat": 19.6652,
+      "lon": 85.2167,
+      "roadKm": 153,
+      "gmapsName": "Kalijai Temple",
+      "popularity": 8,
+      "views": 9,
+      "safety": 8,
+      "uniqueness": 8,
+      "crowd": 7,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "hoursOnSite": 3,
+      "cluster": "Chilika south",
+      "desc": "Goddess shrine on a small island in Chilika, reached by boat from Barkul; Makar Mela in mid-January draws big crowds.",
+      "walk": [
+        0,
+        "Boat ride, then a short walk"
+      ]
+    },
+    {
+      "name": "Maa Bhagabati Temple, Banapur",
+      "cat": "T",
+      "district": "Khordha",
+      "region": "Odisha",
+      "lat": 19.7826,
+      "lon": 85.1665,
+      "roadKm": 162,
+      "popularity": 6,
+      "views": 4,
+      "safety": 9,
+      "uniqueness": 5,
+      "crowd": 5,
+      "bestMonths": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3
+      ],
+      "hoursOnSite": 1,
+      "cluster": "Chilika south",
+      "desc": "Ancient Durga temple in Banapur, a short drive north of Chilika.",
+      "walk": [
+        0,
+        "Little or no walking"
+      ]
+    }
+  ]
+}
