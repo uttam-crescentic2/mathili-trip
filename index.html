@@ -62,6 +62,10 @@
   .rng{display:flex;align-items:center;gap:8px}
   .rng input{flex:1}
   .rng b,.factor b{min-width:22px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+  .fin{display:flex;align-items:center;gap:6px;color:var(--mute)}
+  .fin input{width:76px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink)}
+  .fuel b{font-variant-numeric:tabular-nums}
+  .rt-fuel{color:#0f5f58;font-weight:600}
   .chk{display:flex;align-items:center;gap:6px;color:var(--ink)}
   .phint{font-size:.72rem;color:var(--mute);margin-bottom:6px}
   .factors{display:flex;flex-direction:column;gap:2px}
@@ -240,6 +244,20 @@
         </div>
       </div>
 
+      <div class="pop-wrap">
+        <button class="tbtn" id="tgFuel" aria-expanded="false" aria-controls="fuelPanel">Fuel ₹ ▾</button>
+        <div id="fuelPanel" class="pop hidden" role="dialog" aria-label="Fuel cost">
+          <div class="phint">Fuel cost of the round trip from Mathili (fuel only: no tolls, food or stay)</div>
+          <div class="pgrid">
+            <span>Mileage</span><label class="fin"><input type="number" id="fuelMil" min="3" max="60" step="0.5" inputmode="decimal"> km/litre</label>
+            <span>Fuel price</span><label class="fin">₹ <input type="number" id="fuelPrice" min="50" max="200" step="0.5" inputmode="decimal"> /litre</label>
+            <span>People</span><label class="fin"><input type="number" id="fuelPpl" min="1" max="20" step="1" inputmode="numeric"> sharing the cost</label>
+          </div>
+          <div class="phint" style="margin-top:8px">Petrol in Malkangiri was about ₹111/litre in Oct 2026; diesel is cheaper. A hatchback does ~15–18 km/l on these roads, an SUV ~10–13.</div>
+          <button class="pdone" type="button">Done</button>
+        </div>
+      </div>
+
       <label class="msort"><select id="msort" aria-label="Sort by">
         <option value="rank">Sort: Best match</option>
         <option value="road">Sort: Nearest</option>
@@ -247,6 +265,7 @@
         <option value="v">Sort: Best views</option>
         <option value="p">Sort: Most popular</option>
         <option value="s">Sort: Safest</option>
+        <option value="fuel">Sort: Cheapest fuel</option>
       </select></label>
       <button class="tbtn ghost" id="reset" title="Reset filters and ranking">↺ Reset</button>
       <span class="stat" id="stat"></span>
@@ -266,6 +285,7 @@
           <th data-k="c">Type</th>
           <th data-k="road">Road km*</th>
           <th data-k="hrs">Time</th>
+          <th data-k="fuel" title="Round-trip fuel cost from Mathili">Fuel ₹</th>
           <th data-k="cl">Cluster</th>
           <th data-k="p">Pop.</th>
           <th data-k="v">Views</th>
@@ -282,6 +302,7 @@
     </div>
     <div id="routes" class="routes"></div>
     <div class="note">* Road km is the Google Maps driving distance from Mathili (fastest route). All ratings are 1–10 estimates.
+      <b>Fuel ₹</b> is the round-trip fuel cost from Mathili, from your mileage and fuel price (set them under Fuel ₹); routes use their full loop distance.
       <b>Time</b> is the total outing from Mathili: round-trip driving at ~35 km/h on hill roads, plus time on site.
       <b>Safety</b>: green means no special concerns, amber means remote (go with locals or start early), red means check police or district advisories first because of remote terrain or past Maoist activity.
       <b>Walking</b>: Drive-up = little or no walking, Short walk = a few minutes or some steps, Moderate = many steps or 1–2 km, Trek = steep climb or several km. Hover a cell for details.
@@ -631,7 +652,7 @@ PLACES.forEach(pl=>{
 });
 function popup(pl){
   return `<b>#${pl.rank} ${pl.n}</b>${pl.np?' <span class="np">Not preferred</span>':''}<br><span style="color:#667085">${CATS[pl.c].label} · ${pl.dist}, ${ST[pl.st]}</span><br>
-  ~${pl.road} km by road (${pl.air} km straight) · ${timeLabel(pl.hrs)} (~${pl.hrs} h)<br>${pl.desc}<br>
+  ~${pl.road} km by road (${pl.air} km straight) · ${timeLabel(pl.hrs)} (~${pl.hrs} h)<br>Round-trip fuel ≈ ${rs(pl.fuel)}${FUEL.ppl>1?` (${rs(pl.fuel/FUEL.ppl)} each)`:''}<br>${pl.desc}<br>
   <span style="color:#667085">Walking: ${WALK_LBL[pl.walk]} · Safety: ${safeTxt(pl.s)} · Winter crowd: ${crowdTxt(pl.cr)}<br>Cluster: ${pl.cl}</span><br>
   <a href="${pl.maps}" target="_blank">Google Maps</a> · <a href="${pl.dir}" target="_blank">Directions</a> · <a href="${pl.img}" target="_blank">Photos</a>`;
 }
@@ -664,7 +685,7 @@ function cardHTML(pl){
       <div class="pc-head"><button class="pc-title name" data-id="${pl.id}">${pl.n}</button><div class="pc-where">${pl.dist}, ${ST[pl.st]}${pl.np?' · <span class="np">Not preferred</span>':''}</div></div>
       <div class="pc-score"><b>${pl.score.toFixed(1)}</b><small>score</small></div></div>
     <div class="pc-body">
-      <div class="pc-facts"><span class="tag" style="background:${CATS[pl.c].color}">${CATS[pl.c].label}</span><span class="fact${pl.road>150?' warn':''}">${pl.road} km</span><span class="fact">${timeLabel(pl.hrs)} · ~${pl.hrs} h</span><span class="walk w${pl.walk}">${WALK_LBL[pl.walk]}</span></div>
+      <div class="pc-facts"><span class="tag" style="background:${CATS[pl.c].color}">${CATS[pl.c].label}</span><span class="fact${pl.road>150?' warn':''}">${pl.road} km</span><span class="fact">${timeLabel(pl.hrs)} · ~${pl.hrs} h</span><span class="fact">Fuel ${rs(pl.fuel)}${FUEL.ppl>1?' · '+rs(pl.fuel/FUEL.ppl)+' each':''}</span><span class="walk w${pl.walk}">${WALK_LBL[pl.walk]}</span></div>
       <div class="pc-desc">${pl.desc}${pl.walk>=2?' '+pl.walkNote+'.':''}</div>
       <div class="pc-meters">${meter('Views',pl.v)}${meter('Popular',pl.p)}${meter('Unique',pl.u)}${meter('Safety',pl.s)}</div>
       <div class="pc-meta"><span>${safeTxt(pl.s)}</span><span>Winter: ${crowdTxt(pl.cr)}</span><a href="#" class="clink" data-cl="${pl.cl}">${pl.cl}</a></div>
@@ -750,7 +771,7 @@ function renderRoutes(cl){
   const row=(title,r,extra,multi)=>`
     <div class="route">
       <div class="rt-head"><b>${title}</b>
-        <span class="rt-meta">${r.stops.length} stop${r.stops.length>1?'s':''} · ~${r.km} km round trip · ~${r.hrs} h${!multi&&r.hrs>12?' <span class="rt-long">long day, start ~5 AM</span>':''}${extra||''}</span>
+        <span class="rt-meta">${r.stops.length} stop${r.stops.length>1?'s':''} · ~${r.km} km round trip · <span class="rt-fuel">fuel ~${rs(fuelFor(r.km))}${FUEL.ppl>1?` (${rs(fuelFor(r.km)/FUEL.ppl)} each)`:''}</span> · ~${r.hrs} h${!multi&&r.hrs>12?' <span class="rt-long">long day, start ~5 AM</span>':''}${extra||''}</span>
         <a class="rt-go" href="${routeUrl(r.stops)}" target="_blank">Open route in Google Maps ↗</a>
       </div>
       <div class="rt-stops">Mathili → ${r.stops.map(p=>`<span class="rt-stop${p.np?' rt-np':''}">${p.n}</span>`).join(' → ')} → Mathili</div>
@@ -830,7 +851,7 @@ function resetAll(){
   applyPreset('balanced'); $('preset').value='balanced';
   sortKey='rank'; sortDir=1;
 }
-const POPS=[['filtersPanel','tgFilters'],['rankPanel','tgRank']];
+const POPS=[['filtersPanel','tgFilters'],['rankPanel','tgRank'],['fuelPanel','tgFuel']];
 function togglePanel(panel,btn,show){
   const p=$(panel), open=show===undefined? p.classList.contains('hidden') : show;
   if(open) POPS.forEach(([pp,bb])=>{ if(pp!==panel){ $(pp).classList.add('hidden'); $(bb).setAttribute('aria-expanded','false'); } });
@@ -838,8 +859,23 @@ function togglePanel(panel,btn,show){
 }
 function closePops(){ POPS.forEach(([p,b])=>togglePanel(p,b,false)); }
 
+// ---------- Fuel cost ----------
+const FUEL_DEFAULTS={mil:15,price:111,ppl:4};
+const FUEL_LS='mathili-fuel-v1';
+const FUEL={...FUEL_DEFAULTS};
+try{ Object.assign(FUEL,JSON.parse(localStorage.getItem(FUEL_LS))||{}); }catch(e){}
+function rs(x){ return '₹'+Math.round(x).toLocaleString('en-IN'); }
+function fuelFor(km){ return km/FUEL.mil*FUEL.price; }
+function readFuel(){
+  const n=(id,lo,hi,d)=>{ const v=parseFloat($(id).value); return isFinite(v)&&v>=lo&&v<=hi?v:d; };
+  FUEL.mil=n('fuelMil',3,60,FUEL_DEFAULTS.mil); FUEL.price=n('fuelPrice',50,200,FUEL_DEFAULTS.price); FUEL.ppl=Math.round(n('fuelPpl',1,20,FUEL_DEFAULTS.ppl));
+  try{ localStorage.setItem(FUEL_LS,JSON.stringify(FUEL)); }catch(e){}
+}
+$('fuelMil').value=FUEL.mil; $('fuelPrice').value=FUEL.price; $('fuelPpl').value=FUEL.ppl;
+
 // ---------- Render ----------
 function render(){
+  PLACES.forEach(p=>p.fuel=fuelFor(p.road*2));
   ['maxkm','minsafe'].forEach(k=>$(k+'v').textContent=$(k).value);
   FACTORS.forEach(f=>{
     const on=$('on_'+f.k).checked;
@@ -890,6 +926,7 @@ function render(){
       <td><span class="tag" style="background:${CATS[pl.c].color}">${CATS[pl.c].label}</span></td>
       <td>${pl.road}${pl.road>150?' <span title="Beyond 150 km" style="color:#b45309">⚠</span>':''}</td>
       <td style="white-space:nowrap">${timeLabel(pl.hrs)}<div class="desc">~${pl.hrs} h</div></td>
+      <td class="fuel" style="white-space:nowrap"><b>${rs(pl.fuel)}</b>${FUEL.ppl>1?`<div class="desc">${rs(pl.fuel/FUEL.ppl)} each</div>`:''}</td>
       <td><a href="#" class="clink" data-cl="${pl.cl}">${pl.cl}</a></td>
       <td>${pl.p}</td>
       <td>${pl.v}</td>
@@ -901,7 +938,7 @@ function render(){
       <td class="links"><a href="${pl.maps}" target="_blank">Maps</a><a href="${pl.dir}" target="_blank">Directions</a></td>
     </tr>`).join('');
   $('cards').innerHTML=rows.map(cardHTML).join('');
-  $('msort').value=['rank','road','hrs','v','p','s'].includes(sortKey)?sortKey:'rank';
+  $('msort').value=['rank','road','hrs','v','p','s','fuel'].includes(sortKey)?sortKey:'rank';
   const within=rows.filter(r=>r.road<=150).length;
   $('stat').textContent=`${rows.length} shown · ${within} within 150 km`;
   saveSettings();
@@ -919,6 +956,8 @@ $('preset').addEventListener('input',()=>{ applyPreset($('preset').value); rende
 $('reset').addEventListener('click',()=>{ resetAll(); render(); zoomCluster(); });
 $('tgFilters').addEventListener('click',e=>{ e.stopPropagation(); togglePanel('filtersPanel','tgFilters'); });
 $('tgRank').addEventListener('click',e=>{ e.stopPropagation(); togglePanel('rankPanel','tgRank'); });
+$('tgFuel').addEventListener('click',e=>{ e.stopPropagation(); togglePanel('fuelPanel','tgFuel'); });
+['fuelMil','fuelPrice','fuelPpl'].forEach(id=>$(id).addEventListener('input',()=>{ readFuel(); render(); }));
 POPS.forEach(([p])=>$(p).addEventListener('click',e=>e.stopPropagation()));
 document.addEventListener('click',closePops);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePops(); });
