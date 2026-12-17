@@ -84,6 +84,7 @@
   .walk.w3{color:#fff;border-color:#b91c1c;background:#dc2626;font-weight:600}
   .clusterbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:.76rem;background:#fff}
   .cbl{color:var(--mute);white-space:nowrap}
+  .cbl small{display:none}
   .cpills{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;mask-image:linear-gradient(90deg,#000 92%,transparent)}
   .cpill{flex:0 0 auto;font:inherit;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
   .cpill:hover{border-color:var(--acc);color:var(--acc)}
@@ -162,6 +163,21 @@
     .pdone{display:block;width:100%;margin-top:14px;min-height:44px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:600 1rem system-ui,sans-serif;cursor:pointer}
     .factor{grid-template-columns:22px 1fr 1fr 26px;padding:8px 2px}
     .tablewrap{max-height:none;min-height:0;overflow:visible}
+    /* Trip clusters: prominent, and they stay on screen while scrolling */
+    .sticky{display:contents}
+    .toolbar{position:relative;background:#fff;border-bottom:0}
+    .clusterbar{position:sticky;top:0;z-index:30;flex-wrap:wrap;gap:8px;padding:10px 10px 12px;background:#eef8f5;border-top:1px solid #cfe7e2;border-bottom:1px solid #cfe7e2;box-shadow:0 4px 10px -6px rgba(0,0,0,.18)}
+    .cbl{flex:1 1 100%;color:var(--ink);font-weight:700;font-size:.92rem}
+    .cbl small{display:inline;font-weight:400;color:var(--mute);font-size:.78rem}
+    .cpills{flex:1 1 100%;gap:8px;mask-image:linear-gradient(90deg,#000 88%,transparent);padding-bottom:2px;scrollbar-width:none}
+    .cpills::-webkit-scrollbar{display:none}
+    .cpill{min-height:40px;padding:7px 15px;font-size:.9rem;font-weight:600;background:#fff;border-color:#bfe0d9;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+    .cpill.on{box-shadow:0 2px 8px rgba(15,118,110,.35)}
+    .cpill .n{font-weight:400}
+    body:not(.show-map) .wrap>.card:last-child{display:flex;flex-direction:column}
+    #routes{order:1;scroll-margin-top:110px;border-top:0;border-bottom:1px solid var(--line);padding:12px 10px}
+    .tablewrap{order:2}
+    .wrap>.card:last-child>.note{order:3}
     .tablewrap table{display:none}
     #cards{display:block}
     .mtoggle{display:flex;align-items:center;gap:6px;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1000;border:0;border-radius:999px;padding:12px 22px;background:#1f2328;color:#fff;font:600 .95rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
@@ -236,7 +252,7 @@
       <span class="stat" id="stat"></span>
     </div>
     <div class="clusterbar" role="radiogroup" aria-label="Trip cluster">
-      <span class="cbl">Trip cluster</span>
+      <span class="cbl">Trip cluster<small> · tap one for ready-made day trips</small></span>
       <div class="cpills" id="cpills"></div>
       <input type="hidden" id="cluster" value="">
     </div>
@@ -920,6 +936,7 @@ function zoomCluster(){
 $('cpills').addEventListener('click',e=>{
   const b=e.target.closest('.cpill'); if(!b) return;
   $('cluster').value=b.dataset.cl; render(); zoomCluster();
+  if(matchMedia('(max-width:720px)').matches){ const target=(b.dataset.cl? $('routes') : $('cards')); requestAnimationFrame(()=>{ const bar=$('cpills').closest('.clusterbar').offsetHeight; const y=target.getBoundingClientRect().top+scrollY-bar-6; if(scrollY>y) window.scrollTo({top:y}); }); }
   b.scrollIntoView&&$('cpills').querySelector('.cpill.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
 });
 function setMapView(on){ document.body.classList.toggle('show-map',on); $('mtoggle').textContent=on?'List':'Map'; if(on) setTimeout(()=>map.invalidateSize(),50); else window.scrollTo({top:0}); }
