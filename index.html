@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tourist Places around Mathili</title>
+<meta name="claude:search" content="A trip planner listing about 100 tourist places around Mathili in southern Odisha, with nearby Bastar and Araku. Places are ranked by popularity, views, safety, uniqueness and winter season, shown on a map with a 150 km ring, and grouped into trip clusters with ready-made one-day Google Maps routes. Like a travel guide crossed with a sortable spreadsheet.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--mute:#667085;--line:#e4e2dc;--acc:#0f766e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:20px 24px 8px}
+  h1{margin:0 0 4px;font-size:1.5rem}
+  .sub{color:var(--mute);font-size:.9rem;max-width:1100px;line-height:1.45}
+  .wrap{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,2.6fr);gap:16px;padding:12px 24px 24px}
+  @media(max-width:1100px){.wrap{grid-template-columns:1fr} #map{height:420px;min-height:0}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  #map{height:calc(100vh - 230px);min-height:460px;background:#e8efe9}
+  .home-pin span{display:block;width:18px;height:18px;border-radius:50%;background:#dc2626;border:3px solid #fff;box-shadow:0 0 0 2px #dc2626}
+  .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-size:.85rem}
+  .controls label{display:flex;align-items:center;gap:6px;color:var(--mute)}
+  .controls input[type=search],.controls select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .controls input[type=range]{width:90px}
+  .tablewrap{max-height:calc(100vh - 200px);min-height:420px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th{position:sticky;top:0;background:#faf9f6;text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+  th:hover{color:var(--acc)}
+  td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#f2fbf9}
+  .rank{font-weight:700;color:var(--acc);text-align:right}
+  .name{font-weight:600;cursor:pointer}
+  .name:hover{text-decoration:underline}
+  .nrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+  .ph{font-size:.72rem;white-space:nowrap;text-decoration:none;padding:0 6px;border:1px solid #cfe7e2;border-radius:999px;background:#f2fbf9}
+  .ph:hover{background:#e6f4f1;border-color:var(--acc)}
+  .desc{color:var(--mute);font-size:.78rem;margin-top:2px}
+  .tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.72rem;color:#fff;white-space:nowrap}
+  .bar{display:inline-block;height:6px;border-radius:3px;background:var(--acc);vertical-align:middle}
+  .score{font-variant-numeric:tabular-nums;font-weight:600}
+  a{color:var(--acc)}
+  .links a{display:block;white-space:nowrap}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--line);font-size:.75rem}
+  .note{font-size:.78rem;color:var(--mute);padding:10px 14px;border-top:1px solid var(--line);line-height:1.45}
+  .stat{font-size:.8rem;color:var(--mute);margin-left:auto}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.82rem;position:relative;z-index:20}
+  .toolbar input[type=search]{flex:1 1 180px;max-width:260px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit}
+  .toolbar select,.pop select{padding:5px 6px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  .tlabel{display:flex;align-items:center;gap:5px;color:var(--mute)}
+  .tbtn{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink);white-space:nowrap}
+  .tbtn:hover{border-color:var(--acc);color:var(--acc)}
+  .tbtn[aria-expanded="true"]{background:#e6f4f1;border-color:#9fd3c9}
+  .tbtn.ghost{border-color:transparent;color:var(--mute)}
+  .badge{display:inline-block;min-width:17px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font-size:.68rem;text-align:center}
+  .badge:empty{display:none}
+  .pop-wrap{position:relative}
+  .pop{position:absolute;top:calc(100% + 6px);left:0;z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:12px 14px;min-width:300px}
+  .pop.hidden{display:none}
+  .pgrid{display:grid;grid-template-columns:auto 1fr;gap:9px 12px;align-items:center;color:var(--mute)}
+  .pgrid select{width:100%}
+  .rng{display:flex;align-items:center;gap:8px}
+  .rng input{flex:1}
+  .rng b,.factor b{min-width:22px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+  .chk{display:flex;align-items:center;gap:6px;color:var(--ink)}
+  .phint{font-size:.72rem;color:var(--mute);margin-bottom:6px}
+  .factors{display:flex;flex-direction:column;gap:2px}
+  .factor{display:grid;grid-template-columns:18px 105px 1fr 22px;align-items:center;gap:6px;padding:4px 2px;border-radius:6px;color:var(--ink);cursor:pointer}
+  .factor:hover{background:#f5f7f6}
+  .factor.off{opacity:.45}
+  .prow{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--mute)}
+  .prow select{flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;padding:5px 10px;border-bottom:1px solid var(--line);font-size:.74rem;background:#faf9f6}
+  .chips:empty{display:none}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:1px 4px 1px 9px;border-radius:999px;background:#e6f4f1;color:#0f5f58}
+  .chip button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:.85rem;line-height:1;padding:0 3px}
+  .chip button:hover{color:#b91c1c}
+  .chip.warn{background:#fdecec;color:#b91c1c;padding-right:9px}
+  th{z-index:2}
+  .walk{display:inline-block;padding:0 7px;border-radius:999px;font-size:.7rem;white-space:nowrap;border:1px solid}
+  .walk.w0{color:#475569;border-color:#e2e8f0;background:#f8fafc}
+  .walk.w1{color:#166534;border-color:#bbf7d0;background:#f0fdf4}
+  .walk.w2{color:#9a3412;border-color:#fed7aa;background:#fff7ed}
+  .walk.w3{color:#fff;border-color:#b91c1c;background:#dc2626;font-weight:600}
+  .clusterbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:.76rem;background:#fff}
+  .cbl{color:var(--mute);white-space:nowrap}
+  .cpills{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  .cpill{flex:0 0 auto;font:inherit;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .cpill:hover{border-color:var(--acc);color:var(--acc)}
+  .cpill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .cpill .n{opacity:.65;margin-left:3px}
+  .cpill.empty{opacity:.4}
+  .routes:empty{display:none}
+  .routes{padding:8px 10px;border-top:1px solid var(--line);background:#f7fbfa;font-size:.78rem;display:flex;flex-direction:column;gap:6px}
+  .rt-title{color:var(--ink)}
+  .rt-note{color:var(--mute);font-size:.72rem;margin-left:6px}
+  .route{background:#fff;border:1px solid #d6ebe6;border-radius:10px;padding:7px 10px}
+  .rt-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .rt-meta{color:var(--mute)}
+  .rt-long{color:#b45309;font-weight:600}
+  .rt-go{margin-left:auto;font-weight:600;white-space:nowrap;text-decoration:none;padding:3px 10px;border-radius:999px;background:var(--acc);color:#fff}
+  .rt-go:hover{background:#0b5f58}
+  .rt-stops{margin-top:4px;color:var(--ink);line-height:1.6}
+  .rt-stop{padding:1px 7px;border-radius:999px;background:#eef6f4;white-space:nowrap}
+  .rt-np{background:#fff1e6;color:#9a3412}
+  .rt-rest{color:var(--mute);font-size:.74rem;padding:0 2px}
+  .cpill.np-pill{border-style:dashed;color:#8a8f98;background:#fafafa}
+  .cpill.np-pill.on{background:#8a8f98;border-color:#8a8f98;color:#fff}
+  .csep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:0 4px}
+  .np{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.66rem;font-weight:600;color:#9a3412;background:#fff1e6;border:1px solid #fed7aa;vertical-align:middle;white-space:nowrap}
+  tr.notpref td{background:#fbfaf8;color:#8a8f98}
+  tr.notpref .name{font-weight:500}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tourist places around Mathili (Malkangiri, Odisha)</h1>
+  <div class="sub">
+    Ranked by a combined score of <b>popularity</b>, <b>nature and views</b>, <b>safety</b>, <b>uniqueness</b> and <b>season fit</b> for a December trip. Use the distance and time filters to limit how far you go.
+    You can change the weights below. Pick a <b>trip cluster</b> above the table to see places you can combine in one outing.
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+    <div class="note">The dashed circle is a 150 km straight-line radius. Roads here wind through ghats, so real driving distance is usually 1.3–2× the straight line.</div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search name / area…">
+
+      <div class="pop-wrap">
+        <button class="tbtn" id="tgFilters" aria-expanded="false" aria-controls="filtersPanel">Filters <span class="badge" id="fCount"></span> ▾</button>
+        <div id="filtersPanel" class="pop hidden" role="dialog" aria-label="Filters">
+          <div class="pgrid">
+            <span>Category</span><select id="cat"><option value="">All categories</option></select>
+            <span>Time</span><select id="time"><option value="99">Any</option><option value="4">≤ 4 h</option><option value="7">≤ Half day</option><option value="12">≤ Full day</option></select>
+            <span>Max road km</span><div class="rng"><input type="range" id="maxkm" min="20" max="280" step="5" value="190"><b id="maxkmv">190</b></div>
+            <span>Min safety</span><div class="rng"><input type="range" id="minsafe" min="1" max="10" value="1"><b id="minsafev">1</b></div>
+            <span>Walking</span><select id="walkf"><option value="">Any</option><option value="0-1">Little walking (drive-up / short)</option><option value="0-2">Up to moderate</option><option value="2-3">Moderate &amp; treks</option><option value="3-3">Treks only</option></select>
+            <span></span><label class="chk"><input type="checkbox" id="inseason"> In season only (Dec)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="pop-wrap">
+        <button class="tbtn" id="tgRank" aria-expanded="false" aria-controls="rankPanel">Ranking <span class="badge" id="rCount"></span> ▾</button>
+        <div id="rankPanel" class="pop hidden" role="dialog" aria-label="Ranking">
+          <div class="phint">Tick to include · slide to set importance</div>
+          <div class="factors" id="factors"></div>
+          <div class="prow">
+            <span>Preset</span>
+            <select id="preset">
+              <option value="">Custom</option>
+              <option value="balanced">Balanced (default)</option>
+              <option value="nature">Nature lover</option>
+              <option value="family">Family &amp; safe</option>
+              <option value="gems">Hidden gems</option>
+              <option value="famous">Most famous</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="tbtn ghost" id="reset" title="Reset filters and ranking">↺ Reset</button>
+      <span class="stat" id="stat"></span>
+    </div>
+    <div class="clusterbar" role="radiogroup" aria-label="Trip cluster">
+      <span class="cbl">Trip cluster</span>
+      <div class="cpills" id="cpills"></div>
+      <input type="hidden" id="cluster" value="">
+    </div>
+    <div class="chips" id="summary"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th data-k="rank">#</th>
+          <th data-k="n">Place</th>
+          <th data-k="c">Type</th>
+          <th data-k="road">Road km*</th>
+          <th data-k="hrs">Time</th>
+          <th data-k="cl">Cluster</th>
+          <th data-k="p">Pop.</th>
+          <th data-k="v">Views</th>
+          <th data-k="u">Uniq.</th>
+          <th data-k="s">Safety</th>
+          <th data-k="walk">Walking</th>
+          <th data-k="cr">Winter crowd</th>
+          <th data-k="score">Score</th>
+          <th>Maps</th>
+        </tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <div id="routes" class="routes"></div>
+    <div class="note">* Road km is the Google Maps driving distance from Mathili (fastest route). All ratings are 1–10 estimates.
+      <b>Time</b> is the total outing from Mathili: round-trip driving at ~35 km/h on hill roads, plus time on site.
+      <b>Safety</b>: green means no special concerns, amber means remote (go with locals or start early), red means check police or district advisories first because of remote terrain or past Maoist activity.
+      <b>Walking</b>: Drive-up = little or no walking, Short walk = a few minutes or some steps, Moderate = many steps or 1–2 km, Trek = steep climb or several km. Hover a cell for details.
+      <b>Winter crowd</b> reflects the Dec–Jan picnic season. Kanger Valley National Park is usually closed mid-June to October.</div>
+  </div>
+</div>
+
+<script>
+const ORIGIN = {lat:18.5519, lon:82.2061, name:"Mathili", query:"Mathili, Odisha 764044"};   // verified on Google Maps
+// Exact names as Google Maps knows them (checked one by one), used for all Maps / Directions / route links
+const GNAME = {"Mathili Weekly Haat":"Mathili market",
+ "Govindapalli Ghat":"Govindpali",
+ "Khairaput Weekly Haat":"Khairaput",
+ "Ammakunda Waterfall & Gorge":"Amakund Waterfall",
+ "Bonda Hills (Mudulipada)":"Mudulipada",
+ "Kudumulugumma (Didayi villages)":"Kudumulugumma",
+ "Malkangiri Bhairavi Temple":"Shree Shree Maa Bhairavi Temple",
+ "Malkangiri Jagannath Temple":"Jagannath Temple, Malkangiri",
+ "Satiguda Dam":"Satiguda Dam",
+ "Balimela Dam & Reservoir":"Balimela Dam, Chitrakonda",
+ "Chitrakonda Reservoir Islands":"Balimela Reservoir",
+ "Gurupriya Bridge (Janbai)":"Gurupriya Setu",
+ "Kalimela Weekly Haat":"Kalimela",
+ "Motu – Sabari & Sileru Confluence":"Motu",
+ "Boipariguda Weekly Haat":"Boipariguda",
+ "Ramagiri Hill & Shiva Temple":"Ramgiri",
+ "Gupteswar Cave Temple":"Gupteswar",
+ "Jeypore Palace":"Jeypore King's Palace Moti Mahal",
+ "Jagannath Sagar, Jeypore":"Jagannath Sagar",
+ "Jeypore Jagannath Temple":"Shree Jagannatha Temple, Jeypore",
+ "Bagra Waterfall":"Bagra Waterfall",
+ "Borigumma Maha Bhairab Temple":"Maha Bhairaba Mandira, Borigumma",
+ "Kotpad Tussar Weaving Village":"Kotapad",
+ "Kolab Dam (Upper Kolab)":"Kolab Dam",
+ "Kolab Viewpoint":"Kolab view point",
+ "Gulmi Waterfall":"Gulmi Waterfall",
+ "Sabara Srikhetra, Koraput":"Sabar Srikhetra Koraput",
+ "COATS Tribal Museum, Koraput":"Tribal Museum, Koraput",
+ "Sunabeda Plateau":"Sunabeda",
+ "Subai Jain Monuments":"Jain Temple Subai",
+ "Nandapur (Batrisa Singhasan)":"Nandapur",
+ "Damanjodi (NALCO Township)":"Damanjodi",
+ "Lamtaput Weekly Haat":"Lamtaput",
+ "Mali Parbat":"Māli Parbat",
+ "Duduma Waterfall (Matsya Tirtha)":"Duduma Waterfall",
+ "Machkund Dam (Matsya Tirtha)":"Machkund Dam",
+ "Jalaput Dam":"Jalaput Dam",
+ "Onkadeli Weekly Haat (Thursday)":"Onukudelli Market",
+ "Padua Weekly Haat":"Paduwa",
+ "Putsil Eco-Village":"Putsil",
+ "Talamali Hilltop":"Talamali Hilltop",
+ "Deomali Peak":"Deomali",
+ "Pottangi Ghat Road":"Pottangi",
+ "Sunki Ghat":"Sunki Ghati",
+ "Jeypore Weekly Market":"Bidyadhar Market, Jeypore",
+ "Kundra Weekly Haat":"Kundra Weekly Market, Koraput, Odisha",
+ "Semiliguda Weekly Haat":"Semiliguda",
+ "Nandapur Weekly Haat":"Nandapur",
+ "Machkund Hydro Power Station":"Machkund Hydroelectric Project",
+ "Nabarangpur Jagannath Temple":"Shree Jagannath Temple, Nabarangpur",
+ "Bhaskel Dam":"Bhaskel Dam",
+ "Indravati Dam (Mukhiguda)":"Indravati Dam",
+ "Danteshwari Temple, Jagdalpur":"Maa Danteshwari Mandir Jagdalpur",
+ "Bastar Palace":"Bastar Palace",
+ "Mavli Mata Temple, Jagdalpur":"Mata Mavali Mandir, Jagdalpur",
+ "Dalpat Sagar Lake":"Dalpat Sagar",
+ "Gangamunda Lake":"Ganga Munda Talab",
+ "Anthropological Museum, Jagdalpur":"Anthropological Survey of India, Jagdalpur",
+ "Balaji Temple, Jagdalpur":"Balaji Temple - Jagdalpur",
+ "Mandwa Falls":"Mandwa Waterfall",
+ "Chitradhara Falls":"Chitradhara Waterfall",
+ "Kanger Valley National Park":"Kanger Valley National Park",
+ "Dhudhmaras Eco-Tourism Village":"Dhurwa Dera Jagdalpur Chattisgarh",
+ "Kanger Dhara":"Kanger Dhara",
+ "Kotumsar Cave":"Kotumsar Cave",
+ "Tirathgarh Falls":"Tirathgarh Waterfall Jagdalpur Chhattisgarh",
+ "Kailash Cave":"Kailash Cave",
+ "Dandak Cave":"Dandak Cave",
+ "Tamda Ghumar Falls":"Tamdaghumar Waterfall Jagdalpur",
+ "Mendri Ghumar Falls":"Mendri Ghumar",
+ "Chitrakote Falls":"Chitrakote Waterfalls",
+ "Narayanpal Temple":"Narayanpal Temple Bastar Chhattisgarh",
+ "Sirasar & Bastar Dussehra (Sep–Oct)":"Sirasar Bhavan",
+ "Darbha Ghati":"Darbha",
+ "Danteshwari Temple, Dantewada":"Danteshwari Mandir, Dantewada",
+ "Araku Valley":"Araku Valley",
+ "Padmapuram Gardens, Araku":"Padmapuram Gardens",
+ "Araku Tribal Museum":"Tribal Museum Araku",
+ "Araku Coffee Museum":"Coffee Museum, Araku",
+ "Chaparai Waterfalls":"Chaparai Water Cascade",
+ "Ranajilleda Waterfalls":"Rana Jilleda Water Falls",
+ "Galikonda Viewpoint":"Galikonda View Point, Araku, Andhra Pradesh",
+ "Barsur Temples":"Mama Bhanja Temple, Barsur",
+ "Kondagaon Shilpgram":"Shilp Nagari (Craft City), Kondagaon",
+ "Saat Dhara Falls, Barsur":"Sath dhara Waterfall, Dantewada",
+ "Ananthagiri Hills & Coffee Estates":"Araku Anantagiri Coffee Plantations",
+ "Matsyagundam":"Matsya Gundom",
+ "Katiki Waterfalls":"Katiki Waterfalls",
+ "Borra Caves":"Borra Caves",
+ "Pendrani Temple, Umerkote":"Maa Pendrani Temple Umerkote",
+ "Dholkal Ganesh":"Dholkal Ganesh Temple Midkulnar",
+ "Ramaram Temple, Sukma":"Ramaraam chitmittin mata temple, Sukma",
+ "Paderu Modakondamma Temple":"Sri Sri Sri Modhakondamma Ammavaaru, Paderu",
+ "Sileru & Donkarayi Reservoir":"Upper Sileru Project Site Camp",
+ "Kothapalli Waterfalls":"Kothapalli Waterfalls",
+ "Tyda Nature Camp":"Haritha Jungle Bells TYDA",
+ "Vanajangi Hills":"Vanajangi View Point",
+ "Bailadila Hills (Akash Nagar)":"Akash Nagar",
+ "Lambasingi":"Lambasingi",
+ "Majhighariani Temple, Rayagada":"Maa Majhighariani Temple Odisha"};
+
+const CATS = {
+  W:{label:"Waterfall",      color:"#0284c7"},
+  D:{label:"Dam / Lake",     color:"#0891b2"},
+  T:{label:"Temple",         color:"#c2410c"},
+  C:{label:"Cave",           color:"#7c3aed"},
+  P:{label:"Peak / Viewpoint",color:"#15803d"},
+  F:{label:"Forest / Park",  color:"#166534"},
+  H:{label:"Heritage / Museum",color:"#a16207"},
+  M:{label:"Tribal / Haat",  color:"#be185d"},
+  V:{label:"Village / Town", color:"#475569"}
+};
+
+const ST = {OD:"Odisha", CG:"Chhattisgarh", AP:"Andhra Pradesh"};
+
+// [name, category, district, state, lat, lon, popularity(1-10), views(1-10), est. road km, description,
+//  safety(1-10, 10 = no concerns), uniqueness(1-10), winter crowd(1-10, 10 = packed), best months, hours on site, trip cluster]
+const RAW = [
+ // ---------- Malkangiri, Odisha ----------
+ ["Mathili Weekly Haat","M","Malkangiri","OD",18.5527,82.2072,4,3,1,"Local tribal weekly market in Mathili itself.",9,4,4,[10,11,12,1,2,3],1.5,"Mathili local"],
+ ["Govindapalli Ghat","P","Malkangiri","OD",18.5754,82.2828,3,7,9,"Winding ghat road with forested valley views.",7,4,3,[8,9,10,11,12,1],1.5,"Mathili local"],
+ ["Khairaput Weekly Haat","M","Malkangiri","OD",18.4788,82.2284,6,4,13,"Market where Bonda and Gadaba people come to trade.",7,7,4,[10,11,12,1,2,3],1.5,"Mathili local"],
+ ["Ammakunda Waterfall & Gorge","W","Malkangiri","OD",18.4583,82.2471,5,8,15,"Natural waterfall that cuts a narrow rocky gorge, in Khairaput block.",6,6,2,[8,9,10,11],1.5,"Mathili local"],
+ ["Bonda Hills (Mudulipada)","M","Malkangiri","OD",18.4482,82.3086,7,8,32,"Home of the Bonda tribe, in high hill country. Needs a local permit and guide.",5,10,2,[10,11,12,1,2,3],4,"Mathili local"],
+ ["Kudumulugumma (Didayi villages)","M","Malkangiri","OD",18.371,82.185,3,6,34,"Didayi tribal area and haat in the hills.",5,7,1,[10,11,12,1,2,3],2,"Mathili local"],
+ ["Malkangiri Bhairavi Temple","T","Malkangiri","OD",18.361,81.9137,6,5,43,"Hilltop goddess temple about 3 km from Malkangiri town.",9,4,5,[10,11,12,1,2,3],1,"Malkangiri town"],
+ ["Malkangiri Jagannath Temple","T","Malkangiri","OD",18.3653,81.8881,5,3,46,"Main Jagannath shrine in the district town.",9,3,4,[10,11,12,1,2,3],1,"Malkangiri town"],
+ ["Satiguda Dam","D","Malkangiri","OD",18.3812,81.9371,6,7,38,"Reservoir with picnic spots and boating, 8 km from Malkangiri.",8,4,6,[9,10,11,12,1,2],1.5,"Malkangiri town"],
+ ["Balimela Dam & Reservoir","D","Malkangiri","OD",18.1401,82.1233,7,8,79,"Large hydro reservoir shared by Odisha and Andhra Pradesh, with hills around the water.",7,5,4,[9,10,11,12,1,2],1.5,"Balimela–Chitrakonda"],
+ ["Chitrakonda Reservoir Islands","D","Malkangiri","OD",18.2531,82.185,6,9,71,"Island-dotted reservoir. Remote area, so check conditions first.",4,7,2,[9,10,11,12,1,2],3,"Balimela–Chitrakonda"],
+ ["Gurupriya Bridge (Janbai)","P","Malkangiri","OD",18.1087,82.2226,5,8,102,"Long bridge over the Chitrakonda reservoir with big water views.",4,6,2,[10,11,12,1,2],1.5,"Balimela–Chitrakonda"],
+ ["Kalimela Weekly Haat","M","Malkangiri","OD",18.0673,81.7514,3,3,84,"Market town in the south of the district.",6,4,3,[10,11,12,1,2,3],1.5,"Malkangiri south"],
+ ["Motu – Sabari & Sileru Confluence","P","Malkangiri","OD",18.0757,81.5377,4,7,120,"Where two rivers meet at the Odisha–Andhra–Chhattisgarh tri-junction.",5,7,2,[10,11,12,1,2],1.5,"Malkangiri south"],
+
+ // ---------- Koraput, Odisha ----------
+ ["Boipariguda Weekly Haat","M","Koraput","OD",18.7511,82.4333,4,3,37,"Busy tribal market on the Jeypore road.",8,4,4,[10,11,12,1,2,3],1.5,"Gupteswar–Ramagiri"],
+ ["Ramagiri Hill & Shiva Temple","T","Koraput","OD",18.768,82.2339,4,6,60,"Hill shrine linked to the Ramayana, on the road to Gupteswar.",8,5,3,[10,11,12,1,2,3],1,"Gupteswar–Ramagiri"],
+ ["Gupteswar Cave Temple","C","Koraput","OD",18.8235,82.1666,9,9,70,"Shiva lingam in a limestone cave on a forested hill above the Sabari river.",8,8,6,[10,11,12,1,2,3],2,"Gupteswar–Ramagiri"],
+ ["Jeypore Palace","H","Koraput","OD",18.8553,82.5715,6,4,56,"Palace of the old Jeypore royal family.",9,5,3,[10,11,12,1,2,3],1,"Jeypore"],
+ ["Jagannath Sagar, Jeypore","D","Koraput","OD",18.8578,82.5644,5,5,56,"Large lake in Jeypore town, good for evening walks.",9,3,5,[9,10,11,12,1,2],1.5,"Jeypore"],
+ ["Jeypore Jagannath Temple","T","Koraput","OD",18.8535,82.5707,5,3,56,"Main temple of Jeypore town.",9,3,5,[10,11,12,1,2,3],1,"Jeypore"],
+ ["Bagra Waterfall","W","Koraput","OD",18.8004,82.5848,6,8,68,"Wide cascade on the Kolab river near Jeypore.",8,6,5,[8,9,10,11],1.5,"Jeypore"],
+ ["Borigumma Maha Bhairab Temple","T","Koraput","OD",19.0409,82.5422,6,4,77,"Popular goddess temple at Borigumma.",9,4,5,[10,11,12,1,2,3],1,"Jeypore"],
+ ["Kotpad Tussar Weaving Village","V","Koraput","OD",19.1404,82.3181,5,3,104,"Known for natural-dye (aal root) Kotpad handloom, which has a GI tag.",9,8,2,[10,11,12,1,2,3],2,"Jeypore"],
+ ["Kolab Dam (Upper Kolab)","D","Koraput","OD",18.7883,82.6003,7,8,64,"Big reservoir in a ring of hills.",9,4,6,[9,10,11,12,1,2],1.5,"Koraput–Kolab"],
+ ["Kolab Viewpoint","P","Koraput","OD",18.8015,82.6202,5,8,67,"View over the Kolab reservoir and hills, best at sunset.",9,5,5,[10,11,12,1,2],1,"Koraput–Kolab"],
+ ["Gulmi Waterfall","W","Koraput","OD",18.9738,82.2622,4,7,123,"Smaller falls on the Kolab river.",8,4,3,[8,9,10,11],1.5,"Koraput–Kolab"],
+ ["Sabara Srikhetra, Koraput","T","Koraput","OD",18.8108,82.7092,8,6,80,"Hilltop Jagannath temple complex with shrines from many traditions.",9,7,6,[10,11,12,1,2,3],1,"Koraput–Kolab"],
+ ["COATS Tribal Museum, Koraput","H","Koraput","OD",18.8093,82.7076,5,3,80,"Museum of the tribal cultures of Koraput.",9,6,2,[10,11,12,1,2,3],1,"Koraput–Kolab"],
+ ["Sunabeda Plateau","P","Koraput","OD",18.7361,82.8348,4,6,97,"Plateau township with cool climate and wide views.",9,3,2,[10,11,12,1,2],1.5,"Koraput–Kolab"],
+ ["Subai Jain Monuments","H","Koraput","OD",18.6063,82.7996,4,5,114,"Ancient Jain shrines and sculptures.",8,7,1,[10,11,12,1,2,3],1,"Nandapur–Deomali"],
+ ["Nandapur (Batrisa Singhasan)","H","Koraput","OD",18.564,82.7374,5,6,105,"Old capital with the 32-step throne, Jain and Buddhist relics.",8,7,2,[10,11,12,1,2,3],1,"Nandapur–Deomali"],
+ ["Damanjodi (NALCO Township)","V","Koraput","OD",18.7743,82.9125,3,5,106,"Hill township near the bauxite plateaus.",9,2,2,[10,11,12,1,2,3],2,"Koraput–Kolab"],
+ ["Lamtaput Weekly Haat","M","Koraput","OD",18.8763,82.8775,4,5,100,"Gadaba and Paraja market in hilly country.",7,5,4,[10,11,12,1,2,3],1.5,"Duduma–Machkund"],
+ ["Mali Parbat","P","Koraput","OD",18.8021,82.979,3,7,116,"Bauxite hill range with grassland and wide views.",6,5,1,[10,11,12,1,2],1.5,"Nandapur–Deomali"],
+ ["Duduma Waterfall (Matsya Tirtha)","W","Koraput","OD",18.5207,82.4513,9,10,35,"One of Odisha's highest falls, on the Machkund river.",7,8,7,[8,9,10,11],2,"Duduma–Machkund"],
+ ["Machkund Dam (Matsya Tirtha)","T","Koraput","OD",18.533,82.464,5,7,38,"River shrine with sacred fish near Duduma.",7,7,4,[10,11,12,1,2,3],1,"Duduma–Machkund"],
+ ["Jalaput Dam","D","Koraput","OD",18.4592,82.5485,5,8,95,"Reservoir on the Machkund river at the Odisha–Andhra border.",7,4,3,[9,10,11,12,1,2],1.5,"Duduma–Machkund"],
+ ["Onkadeli Weekly Haat (Thursday)","M","Koraput","OD",18.5129,82.4271,7,6,34,"Famous Thursday market where Bonda, Gadaba and Didayi people trade.",6,9,5,[10,11,12,1,2,3],2,"Duduma–Machkund"],
+ ["Padua Weekly Haat","M","Koraput","OD",18.3737,82.6801,3,5,103,"Hill market town on the way towards Araku.",7,4,4,[10,11,12,1,2,3],1.5,"Nandapur–Deomali"],
+ ["Putsil Eco-Village","V","Koraput","OD",18.7156,83.0012,4,8,122,"Hill village near Deomali with terraced fields.",8,6,2,[10,11,12,1,2,3],2,"Nandapur–Deomali"],
+ ["Talamali Hilltop","P","Koraput","OD",18.7252,83.0117,4,8,123,"Grassy hilltop near Putsil and Deomali with sweeping views over the Eastern Ghats; best at sunrise.",8,6,2,[10,11,12,1,2],1.5,"Nandapur–Deomali"],
+ ["Deomali Peak","P","Koraput","OD",18.6748,82.9824,9,10,132,"Odisha's highest peak (~1,672 m). Easy trek with 360° views.",8,8,8,[10,11,12,1,2],4,"Nandapur–Deomali"],
+ ["Pottangi Ghat Road","P","Koraput","OD",18.5685,82.9757,4,8,126,"Scenic ghat road with mist and valley views.",8,4,3,[10,11,12,1,2],1,"Nandapur–Deomali"],
+ ["Sunki Ghat","P","Koraput","OD",18.528,83.0873,4,8,152,"Ghat on the Koraput–Salur highway with layered hill views.",8,4,3,[10,11,12,1,2],1,"Nandapur–Deomali"],
+ ["Jeypore Weekly Market","M","Koraput","OD",18.8587,82.5725,4,2,56,"Big regional market for tribal produce, crafts and food.",9,4,5,[10,11,12,1,2,3],1.5,"Jeypore"],
+ ["Kundra Weekly Haat","M","Koraput","OD",18.9305,82.3877,3,3,72,"Rural market among the paddy plains north of Jeypore.",8,4,4,[10,11,12,1,2,3],1.5,"Jeypore"],
+ ["Semiliguda Weekly Haat","M","Koraput","OD",18.7112,82.8508,3,4,100,"Hill market on the plateau near Sunabeda.",9,4,4,[10,11,12,1,2,3],1.5,"Koraput–Kolab"],
+ ["Nandapur Weekly Haat","M","Koraput","OD",18.564,82.7374,3,4,105,"Tribal market in the old capital.",8,4,4,[10,11,12,1,2,3],1.5,"Nandapur–Deomali"],
+ ["Machkund Hydro Power Station","H","Koraput","OD",18.5085,82.441,3,6,39,"Historic 1950s hydro project in the Machkund gorge.",7,5,1,[10,11,12,1,2,3],1,"Duduma–Machkund"],
+
+ // ---------- Nabarangpur / Kalahandi, Odisha ----------
+ ["Nabarangpur Jagannath Temple","T","Nabarangpur","OD",19.2249,82.5477,4,3,98,"Main temple of Nabarangpur town.",9,3,4,[10,11,12,1,2,3],1,"Nabarangpur"],
+ ["Bhaskel Dam","D","Nabarangpur","OD",19.7114,82.1341,3,6,173,"Quiet irrigation reservoir in forest.",8,2,2,[9,10,11,12,1,2],1.5,"Nabarangpur"],
+ ["Indravati Dam (Mukhiguda)","D","Kalahandi","OD",19.2761,82.8297,5,8,140,"Huge reservoir of the Indravati hydro project.",8,5,4,[9,10,11,12,1,2],1.5,"Nabarangpur"],
+
+ // ---------- Bastar, Chhattisgarh ----------
+ ["Danteshwari Temple, Jagdalpur","T","Bastar","CG",19.0915,82.0222,7,3,140,"Temple at the heart of the 75-day Bastar Dussehra festival.",9,7,6,[10,11,12,1,2,3],1,"Jagdalpur town"],
+ ["Bastar Palace","H","Bastar","CG",19.0927,82.0223,6,3,140,"Palace of the former Bastar rulers.",9,5,4,[10,11,12,1,2,3],1,"Jagdalpur town"],
+ ["Mavli Mata Temple, Jagdalpur","T","Bastar","CG",19.0907,82.023,3,3,140,"Shrine that plays a part in Bastar Dussehra.",9,4,3,[10,11,12,1,2,3],1,"Jagdalpur town"],
+ ["Dalpat Sagar Lake","D","Bastar","CG",19.0964,82.0121,6,6,142,"Large old lake in Jagdalpur with a lakefront.",9,3,5,[9,10,11,12,1,2],1.5,"Jagdalpur town"],
+ ["Gangamunda Lake","D","Bastar","CG",19.0765,82.0128,3,5,142,"Town lake in Jagdalpur.",9,2,3,[9,10,11,12,1,2],1.5,"Jagdalpur town"],
+ ["Anthropological Museum, Jagdalpur","H","Bastar","CG",19.0953,81.9954,5,2,143,"Collection of Bastar tribal artefacts.",9,6,3,[10,11,12,1,2,3],1,"Jagdalpur town"],
+ ["Balaji Temple, Jagdalpur","T","Bastar","CG",19.0907,82.0102,4,3,140,"South Indian style temple in Jagdalpur.",9,2,4,[10,11,12,1,2,3],1,"Jagdalpur town"],
+ ["Mandwa Falls","W","Bastar","CG",18.9906,81.793,4,8,127,"Seasonal falls south of Jagdalpur.",7,5,3,[8,9,10,11],1.5,"Kanger Valley"],
+ ["Chitradhara Falls","W","Bastar","CG",19.1061,81.8789,5,8,157,"Tiered falls between paddy fields.",8,5,4,[8,9,10,11],1.5,"Chitrakote circuit"],
+ ["Kanger Valley National Park","F","Bastar","CG",18.7787,81.9971,8,10,105,"Deep sal forest with gorges, caves and waterfalls.",8,8,6,[11,12,1,2,3],5,"Kanger Valley"],
+ ["Dhudhmaras Eco-Tourism Village","V","Bastar","CG",18.8759,81.9126,6,9,90,"Award-winning village with bamboo rafting on the Kanger river.",8,8,4,[10,11,12,1,2,3],3,"Kanger Valley"],
+ ["Kanger Dhara","W","Bastar","CG",18.8741,81.9233,5,8,96,"Cascades in the Kanger Valley.",8,5,4,[8,9,10,11],1.5,"Kanger Valley"],
+ ["Kotumsar Cave","C","Bastar","CG",18.9066,81.905,8,8,91,"One of India's deepest limestone caves, with blind fish.",8,9,6,[10,11,12,1,2,3],1.5,"Kanger Valley"],
+ ["Tirathgarh Falls","W","Bastar","CG",18.9139,81.8651,9,10,89,"About 90 m of step-like falls in Kanger Valley, with a temple on top.",8,8,7,[10,11,12,1],1.5,"Kanger Valley"],
+ ["Kailash Cave","C","Bastar","CG",18.8445,81.9916,6,7,168,"Stalactite cave in Kanger Valley.",8,6,3,[11,12,1,2,3],1.5,"Kanger Valley"],
+ ["Dandak Cave","C","Bastar","CG",18.9011,81.9112,5,7,92,"Limestone cave in Kanger Valley.",8,6,2,[11,12,1,2,3],1.5,"Kanger Valley"],
+ ["Tamda Ghumar Falls","W","Bastar","CG",19.1728,81.629,6,9,188,"Tall plunge falls in green fields near Chitrakote.",8,6,5,[8,9,10,11],1,"Chitrakote circuit"],
+ ["Mendri Ghumar Falls","W","Bastar","CG",19.1654,81.6646,6,9,182,"Falls into a deep green valley, best in the monsoon.",7,6,5,[8,9,10,11],0.5,"Chitrakote circuit"],
+ ["Chitrakote Falls","W","Bastar","CG",19.2072,81.7001,10,10,177,"India's widest waterfall on the Indravati, called the \"Niagara of India\".",9,9,9,[8,9,10,11,12],2,"Chitrakote circuit"],
+ ["Narayanpal Temple","H","Bastar","CG",19.1997,81.7403,4,5,189,"11th-century Nagavanshi stone temple.",8,6,2,[10,11,12,1,2,3],1,"Chitrakote circuit"],
+ ["Sirasar & Bastar Dussehra (Sep–Oct)","H","Bastar","CG",19.0911,82.0232,6,2,140,"Main venue of Bastar Dussehra, the 75-day tribal festival with a giant wooden chariot.",9,10,3,[9,10],3,"Jagdalpur town"],
+ ["Darbha Ghati","P","Bastar","CG",18.8616,81.8685,3,7,80,"Forested valley road south of Kanger Valley.",5,4,1,[10,11,12,1,2],1,"Kanger Valley"],
+
+ // ---------- Just beyond 150 km ----------
+ ["Danteshwari Temple, Dantewada","T","Dantewada","CG",18.8965,81.3452,8,5,151,"Shakti peetha at the confluence of the Shankini and Dankini rivers.",7,7,7,[10,11,12,1,2,3],1,"Dantewada–Barsur"],
+ ["Araku Valley","P","Alluri Sitarama Raju","AP",18.3391,82.8483,9,10,127,"Coffee hills and valleys, a big hill-station destination.",9,7,10,[11,12,1,2],6,"Araku Valley"],
+ ["Padmapuram Gardens, Araku","P","Alluri Sitarama Raju","AP",18.3367,82.8799,6,7,132,"Gardens and tree-top huts in Araku.",9,4,8,[10,11,12,1,2],1.5,"Araku Valley"],
+ ["Araku Tribal Museum","H","Alluri Sitarama Raju","AP",18.3237,82.8796,6,3,132,"Museum of the hill tribes of the Eastern Ghats.",9,5,8,[10,11,12,1,2,3],1,"Araku Valley"],
+ ["Araku Coffee Museum","H","Alluri Sitarama Raju","AP",18.3228,82.8777,5,3,132,"Coffee history and tasting.",9,6,8,[10,11,12,1,2,3],1,"Araku Valley"],
+ ["Chaparai Waterfalls","W","Alluri Sitarama Raju","AP",18.2923,82.7977,5,8,133,"Rocky stream cascades near Araku.",9,5,6,[8,9,10,11],1.5,"Araku Valley"],
+ ["Ranajilleda Waterfalls","W","Alluri Sitarama Raju","AP",18.3649,82.8849,4,8,132,"Forest waterfall near Araku.",8,5,4,[8,9,10,11],1.5,"Araku Valley"],
+ ["Galikonda Viewpoint","P","Alluri Sitarama Raju","AP",18.2806,82.9903,5,9,147,"One of the highest viewpoints in Andhra Pradesh.",9,5,6,[11,12,1,2],1.5,"Araku Valley"],
+ ["Barsur Temples","H","Dantewada","CG",19.1376,81.3736,5,5,183,"Mama-Bhanja temple and the giant twin Ganesh.",6,8,2,[10,11,12,1,2,3],1,"Dantewada–Barsur"],
+ ["Kondagaon Shilpgram","H","Kondagaon","CG",19.5677,81.6727,5,3,206,"Bell-metal (dhokra) craft village.",8,8,2,[10,11,12,1,2,3],1,"Dantewada–Barsur"],
+ ["Saat Dhara Falls, Barsur","W","Dantewada","CG",19.1347,81.3894,5,9,183,"The Indravati splits into seven streams here.",5,7,2,[8,9,10,11,12],1.5,"Dantewada–Barsur"],
+ ["Ananthagiri Hills & Coffee Estates","P","Alluri Sitarama Raju","AP",18.2577,82.9893,7,9,152,"Coffee plantations and misty hills.",9,6,7,[11,12,1,2],1.5,"Araku Valley"],
+ ["Matsyagundam","T","Alluri Sitarama Raju","AP",18.1654,82.6244,4,7,140,"Hill stream with sacred fish and a Shiva shrine.",7,6,4,[10,11,12,1,2,3],1,"Paderu–Lambasingi"],
+ ["Katiki Waterfalls","W","Alluri Sitarama Raju","AP",18.2792,82.9988,6,9,150,"Waterfall reached by a jeep and a short trek.",8,6,6,[8,9,10,11],3,"Araku Valley"],
+ ["Borra Caves","C","Alluri Sitarama Raju","AP",18.2807,83.0397,9,8,167,"Huge million-year-old limestone caves.",9,9,9,[10,11,12,1,2,3],2,"Araku Valley"],
+ ["Pendrani Temple, Umerkote","T","Nabarangpur","OD",19.6652,82.1993,5,3,162,"Major goddess temple of the Nabarangpur region.",9,4,4,[10,11,12,1,2,3],1,"Nabarangpur"],
+ ["Dholkal Ganesh","P","Dantewada","CG",18.8886,81.2305,6,9,167,"1,000-year-old Ganesh idol on a hilltop. Trek through forest.",5,9,5,[10,11,12,1,2],4,"Dantewada–Barsur"],
+ ["Ramaram Temple, Sukma","T","Sukma","CG",18.3349,81.6154,4,5,81,"Old temple linked to the Ramayana, and a fair site.",4,6,3,[10,11,12,1,2,3],1,"Dantewada–Barsur"],
+ ["Paderu Modakondamma Temple","T","Alluri Sitarama Raju","AP",18.102,82.6732,5,6,162,"Hill-town temple of the local tribal goddess.",8,5,5,[10,11,12,1,2,3],1,"Paderu–Lambasingi"],
+ ["Sileru & Donkarayi Reservoir","D","Alluri Sitarama Raju","AP",18.0533,82.0489,4,8,91,"Remote hydro reservoirs in deep forest.",5,5,2,[9,10,11,12,1,2],1.5,"Paderu–Lambasingi"],
+ ["Kothapalli Waterfalls","W","Alluri Sitarama Raju","AP",17.9902,82.479,6,9,194,"Popular multi-step falls near Paderu.",8,5,6,[8,9,10,11],1.5,"Paderu–Lambasingi"],
+ ["Tyda Nature Camp","F","Alluri Sitarama Raju","AP",18.2136,83.0394,5,9,168,"Forest camp with railway-tunnel views.",9,6,5,[11,12,1,2,3],4,"Araku Valley"],
+ ["Vanajangi Hills","P","Alluri Sitarama Raju","AP",18.0349,82.6598,6,10,175,"Famous for a sunrise 'sea of clouds'.",8,8,8,[11,12,1,2],3,"Paderu–Lambasingi"],
+ ["Bailadila Hills (Akash Nagar)","P","Dantewada","CG",18.6712,81.1961,4,8,169,"High iron-ore hills with misty views.",6,6,1,[10,11,12,1,2],3,"Dantewada–Barsur"],
+ ["Lambasingi","P","Alluri Sitarama Raju","AP",17.8186,82.4922,7,9,212,"'Kashmir of Andhra', with frost and mist in winter.",9,7,9,[11,12,1],3,"Paderu–Lambasingi"],
+ ["Majhighariani Temple, Rayagada","T","Rayagada","OD",19.1557,83.4101,6,4,189,"Main goddess temple of Rayagada.",9,5,6,[10,11,12,1,2,3],1,"Rayagada"]
+];
+
+// Query Google Maps understands: verified name, plus district/state when the name alone is ambiguous
+function gq(n,dist,st){ const g=GNAME[n]; if(!g) return `${exactName(n)}, ${dist}, ${ST[st]}`; const low=g.toLowerCase(); return (/,/.test(g)||low.includes(dist.toLowerCase())||low.includes(ST[st].toLowerCase()))?g:`${g}, ${dist}, ${ST[st]}`; }
+const ORIGIN_Q=encodeURIComponent(ORIGIN.query);
+function hav(a,b,c,d){const R=6371,t=Math.PI/180;const x=Math.sin((c-a)*t/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin((d-b)*t/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function monthRange(ms){            // [10,11,12,1,2] -> "Oct–Feb"
+  const set=new Set(ms); let start=ms.find(m=>!set.has(m===1?12:m-1))||ms[0];
+  const seq=[]; for(let m=start,k=0;k<12&&set.has(m);k++,m=m%12+1) seq.push(m);
+  return seq.length===ms.length ? (seq.length>1?`${MON[seq[0]-1]}–${MON[seq.at(-1)-1]}`:MON[seq[0]-1]) : ms.map(m=>MON[m-1]).join(", ");
+}
+// Exact-name Google Images search: the core name in quotes (no "related" places), district outside quotes for context
+function exactName(n){
+  return n.replace(/\(.*?\)/g,'').split(/,| – /)[0].replace(/\bWeekly\s+/i,'').replace(/\s+/g,' ').trim();
+}
+function imgUrl(n,dist,extra){
+  const haat=/\b(haat|market)\b/i.test(n);
+  const core=haat?n.split(' ')[0]:exactName(n);           // markets: quote just the town name
+  const q=`"${core}"${haat?' haat':''}${core.toLowerCase().includes(dist.toLowerCase())?'':' '+dist}${extra?' '+extra:''}`;
+  return 'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);
+}
+function timeLabel(h){ return h<=4?'≤ 4 h':h<=7?'Half day':h<=12?'Full day':'Overnight'; }
+
+// Clusters you'd rather skip: always listed last, ranked last, tagged and faded on the map
+// Walking on foot: 0 = drive-up, 1 = short walk, 2 = moderate (steps / 1–2 km), 3 = trek. Estimates; anything not listed = 0.
+const WALK={
+ "Deomali Peak":[3,"Last stretch on foot, ~1.5–2 km steep climb to the summit"],
+ "Dholkal Ganesh":[3,"~5 km forest trek uphill from Faraspal side, start early"],
+ "Vanajangi Hills":[3,"~2 km uphill in the dark for the sunrise view"],
+ "Bonda Hills (Mudulipada)":[2,"Village walking on hill paths; go with a local guide"],
+ "Kudumulugumma (Didayi villages)":[2,"Village walking on hill paths"],
+ "Mali Parbat":[2,"Walk across open grassland ridges"],
+ "Putsil Eco-Village":[2,"Walk around terraced fields and village"],
+ "Talamali Hilltop":[1,"Short walk up to the hilltop viewpoint (check the last stretch locally)"],
+ "Ammakunda Waterfall & Gorge":[2,"Rocky walk down into the gorge"],
+ "Gupteswar Cave Temple":[2,"~200 steps up to the cave"],
+ "Duduma Waterfall (Matsya Tirtha)":[2,"Viewpoint is easy; ~1,000 steps down to the base (optional)"],
+ "Machkund Dam (Matsya Tirtha)":[2,"Steps down to the river pool"],
+ "Tirathgarh Falls":[2,"~200+ steps down and back up"],
+ "Kotumsar Cave":[2,"Steep steps and narrow, slippery cave passages"],
+ "Kailash Cave":[2,"Walk-in cave with steps"],
+ "Dandak Cave":[2,"Walk-in cave with steps"],
+ "Kanger Dhara":[2,"~1 km walk to the cascades"],
+ "Kanger Valley National Park":[2,"Jeep safari plus walks at caves and falls"],
+ "Saat Dhara Falls, Barsur":[2,"Forest walk to the viewpoints"],
+ "Katiki Waterfalls":[2,"Jeep, then ~1.5 km rocky walk"],
+ "Borra Caves":[2,"Many steps inside the cave"],
+ "Kothapalli Waterfalls":[2,"Steps down to the falls"],
+ "Ranajilleda Waterfalls":[2,"Forest walk to the falls"],
+ "Tyda Nature Camp":[2,"Nature trails"],
+ "Bagra Waterfall":[1,"Short walk over rocks"],
+ "Chitrakote Falls":[1,"Viewpoints are easy; steps to the base are optional"],
+ "Tamda Ghumar Falls":[1,"~500 m walk"],
+ "Mendri Ghumar Falls":[1,"Short walk to the viewpoint"],
+ "Chitradhara Falls":[1,"Short walk"],
+ "Mandwa Falls":[1,"Short walk"],
+ "Bhainsa Darha":[1,"Short walk to the lake"],
+ "Dhudhmaras Eco-Tourism Village":[1,"Village walk; bamboo rafting"],
+ "Gulmi Waterfall":[1,"Short walk"],
+ "Malkangiri Bhairavi Temple":[1,"Steps up the hill"],
+ "Ramagiri Hill & Shiva Temple":[1,"Steps up the hill"],
+ "Sabara Srikhetra, Koraput":[1,"Steps and walking around the complex"],
+ "Subai Jain Monuments":[1,"Short walk"],
+ "Nandapur (Batrisa Singhasan)":[1,"Short walk"],
+ "Kotpad Tussar Weaving Village":[1,"Walk between weavers' homes"],
+ "Chitrakonda Reservoir Islands":[1,"Boat plus short walks"],
+ "Motu – Sabari & Sileru Confluence":[1,"Short walk to the river"],
+ "Jagannath Sagar, Jeypore":[1,"Lakeside walk"],
+ "Dalpat Sagar Lake":[1,"Lakeside walk"],
+ "Sirasar & Bastar Dussehra (Sep–Oct)":[1,"Walking in festival crowds"],
+ "Barsur Temples":[1,"Short walk between temples"],
+ "Bailadila Hills (Akash Nagar)":[1,"Short walks at viewpoints"],
+ "Ananthagiri Hills & Coffee Estates":[1,"Walk in coffee estates"],
+ "Chaparai Waterfalls":[1,"Short walk over rocks"],
+ "Matsyagundam":[1,"Short walk down to the stream"],
+ "Araku Valley":[1,"Easy walking"],
+ "Padmapuram Gardens, Araku":[1,"Garden walk"],
+ "Lambasingi":[1,"Short walks at viewpoints"]
+};
+["Mathili","Khairaput","Kalimela","Boipariguda","Jeypore Weekly","Kundra","Semiliguda","Nandapur Weekly","Lamtaput","Onkadeli","Padua"].forEach(k=>{
+  const n=RAW.map(r=>r[0]).find(n=>n.startsWith(k)&&/Haat|Market/.test(n)); if(n&&!WALK[n]) WALK[n]=[1,"Walking around the market"];
+});
+const WALK_LBL=["Drive-up","Short walk","Moderate","Trek"];
+
+const NOT_PREFERRED=new Set(['Malkangiri town','Balimela–Chitrakonda','Malkangiri south','Paderu–Lambasingi','Dantewada–Barsur','Jagdalpur town']);
+
+const PLACES = RAW.map((r,i)=>{
+  const [n,c,dist,st,lat,lon,p,v,road,desc,s,u,cr,se,onsite,cl]=r;
+  const air=Math.round(hav(ORIGIN.lat,ORIGIN.lon,lat,lon));
+  const q=encodeURIComponent(gq(n,dist,st));
+  const hrs=Math.round((road*2/35+onsite)*2)/2;
+  return {id:i,n,c,dist,st,lat,lon,p,v,road,air,desc,s,u,cr,se,onsite,cl,hrs,np:NOT_PREFERRED.has(cl),walk:(WALK[n]||[0])[0],walkNote:(WALK[n]||[0,'Little or no walking'])[1],seLabel:monthRange(se),
+    maps:`https://www.google.com/maps/search/?api=1&query=${q}`,
+    dir:`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${ORIGIN_Q}&destination=${q}`,
+    img:imgUrl(n,dist,'winter')};
+});
+
+// ---------- Map ----------
+const map=L.map('map').setView([18.65,82.3],8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+L.circle([ORIGIN.lat,ORIGIN.lon],{radius:150000,color:'#0f766e',weight:1.5,dashArray:'6 6',fill:true,fillOpacity:.03}).addTo(map);
+L.marker([ORIGIN.lat,ORIGIN.lon],{icon:L.divIcon({className:'home-pin',html:'<span></span>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map).bindPopup('<b>Mathili</b><br>Starting point');
+const markers={};
+PLACES.forEach(pl=>{
+  const m=L.circleMarker([pl.lat,pl.lon],{radius:7,color:'#fff',weight:1.5,fillColor:pl.np?'#9ca3af':CATS[pl.c].color,fillOpacity:pl.np?.55:.95,radius:pl.np?5:7}).addTo(map);
+  markers[pl.id]=m;
+});
+function popup(pl){
+  return `<b>#${pl.rank} ${pl.n}</b>${pl.np?' <span class="np">Not preferred</span>':''}<br><span style="color:#667085">${CATS[pl.c].label} · ${pl.dist}, ${ST[pl.st]}</span><br>
+  ~${pl.road} km by road (${pl.air} km straight) · ${timeLabel(pl.hrs)} (~${pl.hrs} h)<br>${pl.desc}<br>
+  <span style="color:#667085">Walking: ${WALK_LBL[pl.walk]} · Safety: ${safeTxt(pl.s)} · Winter crowd: ${crowdTxt(pl.cr)}<br>Cluster: ${pl.cl}</span><br>
+  <a href="${pl.maps}" target="_blank">Google Maps</a> · <a href="${pl.dir}" target="_blank">Directions</a> · <a href="${pl.img}" target="_blank">Photos</a>`;
+}
+
+// legend + category filter
+const lg=document.getElementById('legend'), sel=document.getElementById('cat');
+Object.entries(CATS).forEach(([k,c])=>{
+  lg.insertAdjacentHTML('beforeend',`<span class="tag" style="background:${c.color}">${c.label}</span>`);
+  sel.insertAdjacentHTML('beforeend',`<option value="${k}">${c.label}</option>`);
+});
+
+// clusters
+// Cluster order: pinned first, then by popularity + views (average of each cluster's best 3 places), not-preferred last
+const PINNED_CLUSTERS=['Chitrakote circuit','Kanger Valley'];
+function clusterScore(c){
+  const top=PLACES.filter(p=>p.cl===c).map(p=>p.p+p.v).sort((x,y)=>y-x).slice(0,3);
+  return top.reduce((a,b)=>a+b,0)/top.length;
+}
+const CLUSTERS=[...new Set(PLACES.map(p=>p.cl))].sort((a,b)=>
+  NOT_PREFERRED.has(a)-NOT_PREFERRED.has(b) ||
+  (PINNED_CLUSTERS.includes(a)?PINNED_CLUSTERS.indexOf(a):99)-(PINNED_CLUSTERS.includes(b)?PINNED_CLUSTERS.indexOf(b):99) ||
+  clusterScore(b)-clusterScore(a));
+const TRAVEL_MONTH=12;   // December trip: season fit is scored for this month
+
+function safeTxt(s){ return s>=8?'<span style="color:#15803d">● Good</span>':s>=6?'<span style="color:#b45309">● Remote</span>':'<span style="color:#b91c1c">● Check advisory</span>'; }
+function crowdTxt(c){ return c<=3?'Quiet':c<=6?'Moderate':'Busy'; }
+function seasonFit(pl,m){
+  if(pl.se.includes(m)) return 10;
+  if(pl.se.includes(m===1?12:m-1)||pl.se.includes(m%12+1)) return 6;
+  return 2;
+}
+
+
+// ---------- One-day route planner (Google Maps links) ----------
+// Google Maps URLs keep stops in the order given (no auto-optimising) and phones accept only 3 stops,
+// so each route has ≤ 3 stops, ordered nearest-next from Mathili, and returns to Mathili.
+const DAY_LIMIT_H=14;          // longest acceptable day (start ~5 AM)
+const MAX_STOPS=3;
+const ROAD_FACTOR=1.4;         // straight-line → road between nearby stops
+const SPEED=35;                // km/h on these hill roads
+function stopQuery(pl){ return gq(pl.n,pl.dist,pl.st); }
+function orderStops(stops){
+  const left=[...stops], out=[]; let cur={lat:ORIGIN.lat,lon:ORIGIN.lon};
+  while(left.length){
+    left.sort((a,b)=>hav(cur.lat,cur.lon,a.lat,a.lon)-hav(cur.lat,cur.lon,b.lat,b.lon));
+    cur=left.shift(); out.push(cur);
+  }
+  return out;
+}
+function routeStats(stops,keepOrder){
+  const o=keepOrder?[...stops]:orderStops(stops);
+  let km=o[0].road+o.at(-1).road;
+  for(let i=1;i<o.length;i++) km+=hav(o[i-1].lat,o[i-1].lon,o[i].lat,o[i].lon)*ROAD_FACTOR;
+  const onsite=o.reduce((a,p)=>a+p.onsite,0);
+  return {stops:o,km:Math.round(km),hrs:Math.round((km/SPEED+onsite)*2)/2,drive:Math.round(km/SPEED*2)/2};
+}
+function routeUrl(stops){
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+ORIGIN_Q+'&destination='+ORIGIN_Q+
+    '&waypoints='+stops.map(p=>encodeURIComponent(stopQuery(p))).join('%7C');
+}
+const ROUTE_SKIP=new Set(['Kanger Valley National Park','Sirasar & Bastar Dussehra (Sep–Oct)']);   // umbrella area / festival, not a stop
+// Hand-picked day trips, used first; the planner fills the rest of the cluster
+const FIXED_DAYS={
+  'Nandapur–Deomali':[['Putsil Eco-Village','Talamali Hilltop','Deomali Peak']]
+};
+function planRoutes(cl){
+  const all=PLACES.filter(p=>p.cl===cl&&!ROUTE_SKIP.has(p.n));
+  const far=all.reduce((a,p)=>a+p.road,0)/all.length>150;       // far clusters: one day trip, rest needs an overnight
+  const maxDays=far?1:3;
+  let left=all.sort((a,b)=>(b.p+b.v+b.u)-(a.p+a.v+a.u));         // best places first
+  const routes=[];
+  for(const names of FIXED_DAYS[cl]||[]){
+    const day=names.map(n=>left.find(p=>p.n===n)).filter(Boolean);
+    if(!day.length) continue;
+    routes.push(routeStats(day,true)); left=left.filter(p=>!day.includes(p));   // keep the hand-picked order
+  }
+  while(left.length && routes.length<maxDays){
+    const day=[left[0]];
+    // then add the stops that cost the least extra time (nearby), among the better half of what's left
+    const pool=left.slice(1,Math.max(4,Math.ceil(left.length/2)+1));
+    while(day.length<MAX_STOPS){
+      const base=routeStats(day).hrs;
+      const next=pool.filter(c=>!day.includes(c)).map(c=>({c,h:routeStats([...day,c]).hrs}))
+        .filter(x=>x.h<=DAY_LIMIT_H).sort((a,b)=>(a.h-base)-(b.h-base)||(b.c.p+b.c.v+b.c.u)-(a.c.p+a.c.v+a.c.u))[0];
+      if(!next) break;
+      day.push(next.c);
+    }
+    routes.push(routeStats(day));
+    left=left.filter(p=>!day.includes(p));
+  }
+  return {routes,rest:left,far};
+}
+// Hand-made 2-day plan for the Bastar trip (overnight in Jagdalpur / Dhudhmaras)
+const MULTI_DAY={
+  'Kanger Valley':{label:'2-day Bastar trip (stay in Jagdalpur or Dhudhmaras)',names:['Tirathgarh Falls','Kotumsar Cave','Chitrakote Falls']},
+  'Chitrakote circuit':{label:'2-day Bastar trip (stay in Jagdalpur or Dhudhmaras)',names:['Tirathgarh Falls','Kotumsar Cave','Chitrakote Falls']}
+};
+function renderRoutes(cl){
+  const box=$('routes');
+  if(!cl){ box.innerHTML=''; return; }
+  const {routes,rest,far}=planRoutes(cl);
+  const row=(title,r,extra,multi)=>`
+    <div class="route">
+      <div class="rt-head"><b>${title}</b>
+        <span class="rt-meta">${r.stops.length} stop${r.stops.length>1?'s':''} · ~${r.km} km round trip · ~${r.hrs} h${!multi&&r.hrs>12?' <span class="rt-long">long day, start ~5 AM</span>':''}${extra||''}</span>
+        <a class="rt-go" href="${routeUrl(r.stops)}" target="_blank">Open route in Google Maps ↗</a>
+      </div>
+      <div class="rt-stops">Mathili → ${r.stops.map(p=>`<span class="rt-stop${p.np?' rt-np':''}">${p.n}</span>`).join(' → ')} → Mathili</div>
+    </div>`;
+  let html=`<div class="rt-title">Day-trip routes for <b>${cl}</b> <span class="rt-note">Round trips from Mathili, up to 3 stops each, best places first. Times are estimates; Google shows the real drive time.</span></div>`;
+  html+=routes.map((r,i)=>row(routes.length>1?`Day trip ${i+1}`:'One-day route',r)).join('');
+  if(rest.length) html+=`<div class="rt-rest">${far?'Too far to add to a day trip':'Also in this cluster'}: ${rest.map(p=>p.n).join(' · ')}${far?'. Combine them on an overnight stay.':''}</div>`;
+  const md=MULTI_DAY[cl];
+  if(md){
+    const stops=md.names.map(n=>PLACES.find(p=>p.n===n)).filter(Boolean);
+    const r=routeStats(stops);
+    html+=row(md.label,r,' total, split over 2 days',true);
+  }
+  box.innerHTML=html;
+}
+
+// ---------- Ranking factors (toggle on/off + weight) ----------
+let sortKey='rank', sortDir=1;
+const $=id=>document.getElementById(id);
+const FACTORS=[
+  {k:'wp', label:'Popularity',   def:4, col:'p',    val:pl=>pl.p},
+  {k:'wv', label:'Nature/views', def:4, col:'v',    val:pl=>pl.v},
+  {k:'ws', label:'Safety',       def:3, col:'s',    val:pl=>pl.s},
+  {k:'wu', label:'Uniqueness',   def:3, col:'u',    val:pl=>pl.u},
+  {k:'wse',label:'Season fit',   def:3, col:'sfit', val:pl=>pl.sfit}
+];
+const PRESETS={   // weight per factor; 0 = switched off
+  balanced:{wp:4,wv:4,ws:3,wu:3,wse:3},
+  nature:  {wp:1,wv:10,ws:3,wu:3,wse:6},
+  family:  {wp:5,wv:4,ws:10,wu:1,wse:3},
+  gems:    {wp:0,wv:6,ws:3,wu:8,wse:3},
+  famous:  {wp:10,wv:3,ws:0,wu:2,wse:0}
+};
+$('factors').innerHTML=FACTORS.map(f=>`<label class="factor" id="fx_${f.k}">
+  <input type="checkbox" id="on_${f.k}" checked><span>${f.label}</span>
+  <input type="range" id="${f.k}" min="1" max="10" value="${f.def}"><b id="${f.k}v">${f.def}</b></label>`).join('');
+
+function activeWeights(){
+  return FACTORS.map(f=>({...f,on:$('on_'+f.k).checked,w:+$(f.k).value})).filter(f=>f.on);
+}
+function computeRanks(){
+  const act=activeWeights(), tot=act.reduce((a,f)=>a+f.w,0), m=TRAVEL_MONTH;
+  PLACES.forEach(pl=>{
+    pl.sfit=seasonFit(pl,m);
+    pl.score=tot? Math.round(act.reduce((a,f)=>a+f.w*f.val(pl),0)/tot*10)/10 : 0;
+  });
+  [...PLACES].sort((a,b)=>a.np-b.np||b.score-a.score||a.road-b.road).forEach((pl,i)=>pl.rank=i+1);
+}
+
+// ---------- Filters ----------
+const FILTER_DEFAULTS={q:'',cat:'',cluster:'',time:'99',walkf:'',maxkm:'190',minsafe:'1',inseason:false};
+function activeFilterCount(){
+  return ['cat','time','walkf','maxkm','minsafe'].filter(k=>$(k).value!==FILTER_DEFAULTS[k]).length + ($('inseason').checked?1:0);
+}
+
+// ---------- Save / restore settings ----------
+const LS='mathili-ranking-settings-v7';
+function saveSettings(){
+  const st={filters:{},factors:{},preset:$('preset').value};
+  Object.keys(FILTER_DEFAULTS).forEach(k=>st.filters[k]=k==='inseason'?$(k).checked:$(k).value);
+  FACTORS.forEach(f=>st.factors[f.k]={on:$('on_'+f.k).checked,w:$(f.k).value});
+  try{ localStorage.setItem(LS,JSON.stringify(st)); }catch(e){}
+}
+function loadSettings(){
+  let st; try{ st=JSON.parse(localStorage.getItem(LS)); }catch(e){}
+  if(!st) return;
+  Object.entries(st.filters||{}).forEach(([k,v])=>{ if(!$(k)) return; if(k==='inseason') $(k).checked=v; else $(k).value=v; });
+  Object.entries(st.factors||{}).forEach(([k,v])=>{ if(!$(k)) return; $('on_'+k).checked=v.on; $(k).value=v.w; });
+  $('preset').value=st.preset||'';
+}
+function applyPreset(name){
+  const p=PRESETS[name]; if(!p) return;
+  FACTORS.forEach(f=>{ const w=p[f.k]; $('on_'+f.k).checked=w>0; $(f.k).value=w>0?w:f.def; });
+}
+function resetAll(){
+  Object.entries(FILTER_DEFAULTS).forEach(([k,v])=>{ if(k==='inseason') $(k).checked=v; else $(k).value=v; });
+  applyPreset('balanced'); $('preset').value='balanced';
+  sortKey='rank'; sortDir=1;
+}
+const POPS=[['filtersPanel','tgFilters'],['rankPanel','tgRank']];
+function togglePanel(panel,btn,show){
+  const p=$(panel), open=show===undefined? p.classList.contains('hidden') : show;
+  if(open) POPS.forEach(([pp,bb])=>{ if(pp!==panel){ $(pp).classList.add('hidden'); $(bb).setAttribute('aria-expanded','false'); } });
+  p.classList.toggle('hidden',!open); $(btn).setAttribute('aria-expanded',String(open));
+}
+function closePops(){ POPS.forEach(([p,b])=>togglePanel(p,b,false)); }
+
+// ---------- Render ----------
+function render(){
+  ['maxkm','minsafe'].forEach(k=>$(k+'v').textContent=$(k).value);
+  FACTORS.forEach(f=>{
+    const on=$('on_'+f.k).checked;
+    $(f.k+'v').textContent=$(f.k).value; $(f.k).disabled=!on;
+    $('fx_'+f.k).classList.toggle('off',!on);
+    const th=document.querySelector('th[data-k="'+f.col+'"]'); if(th) th.style.opacity=on?'':'.45';
+  });
+  computeRanks();
+  const act=activeWeights(), fc=activeFilterCount();
+  $('rCount').textContent=act.length; $('fCount').textContent=fc||'';
+  const chips=[];
+  const opt=(id)=>$(id).options? [...$(id).options].find(o=>o.value===$(id).value)?.text : '';
+  if($('cat').value) chips.push(['cat',opt('cat')]);
+  if($('time').value!=='99') chips.push(['time','Time '+opt('time')]);
+  if($('maxkm').value!==FILTER_DEFAULTS.maxkm) chips.push(['maxkm','≤ '+$('maxkm').value+' km']);
+  if($('minsafe').value!=='1') chips.push(['minsafe','Safety ≥ '+$('minsafe').value]);
+  if($('walkf').value) chips.push(['walkf','Walking: '+opt('walkf')]);
+  if($('inseason').checked) chips.push(['inseason','In season only']);
+  if($('q').value) chips.push(['q','"'+$('q').value+'"']);
+  $('summary').innerHTML=(act.length?'':'<span class="chip warn">No ranking factors selected: open Ranking ▾</span>')+
+    chips.map(([k,t])=>`<span class="chip">${t}<button data-clear="${k}" title="Remove">×</button></span>`).join('');
+
+  const q=$('q').value.toLowerCase(), cat=$('cat').value, max=+$('maxkm').value, cl=$('cluster').value,
+        minS=+$('minsafe').value, maxH=+$('time').value, inSeason=$('inseason').checked;
+  const [wLo,wHi]=($('walkf').value||'0-3').split('-').map(Number);
+  const walkOk=pl=>pl.walk>=wLo&&pl.walk<=wHi;
+  const passOther=pl=>walkOk(pl)&&(!cat||pl.c===cat)&&pl.road<=max&&pl.s>=minS&&pl.hrs<=maxH&&(!inSeason||pl.sfit===10)
+    &&(!q||(pl.n+' '+pl.dist+' '+ST[pl.st]+' '+pl.desc+' '+pl.cl).toLowerCase().includes(q));
+  const base=PLACES.filter(passOther);
+  $('cpills').innerHTML=`<button class="cpill${cl?'':' on'}" data-cl="" role="radio" aria-checked="${!cl}">All<span class="n">${base.length}</span></button>`+
+    CLUSTERS.map(c=>{ const n=base.filter(p=>p.cl===c).length;
+      const np=NOT_PREFERRED.has(c);
+      return `${np&&!NOT_PREFERRED.has(CLUSTERS[CLUSTERS.indexOf(c)-1])?'<span class="csep"></span>':''}<button class="cpill${cl===c?' on':''}${n?'':' empty'}${np?' np-pill':''}" data-cl="${c}" role="radio" aria-checked="${cl===c}"${np?' title="Not preferred"':''}>${np?'⊘ ':''}${c}<span class="n">${n}</span></button>`; }).join('');
+  renderRoutes(cl);
+  const rows=PLACES.filter(pl=>walkOk(pl)&&(!cat||pl.c===cat)&&(!cl||pl.cl===cl)&&pl.road<=max&&pl.s>=minS&&pl.hrs<=maxH&&(!inSeason||pl.sfit===10)
+    &&(!q||(pl.n+' '+pl.dist+' '+ST[pl.st]+' '+pl.desc+' '+pl.cl).toLowerCase().includes(q)));
+  rows.sort((a,b)=>{ if(a.np!==b.np) return a.np-b.np; const x=a[sortKey],y=b[sortKey];return (typeof x==='string'?x.localeCompare(y):x-y)*sortDir;});
+  const vis=new Set(rows.map(r=>r.id));
+  PLACES.forEach(pl=>{
+    const m=markers[pl.id];
+    m.bindPopup(popup(pl));
+    if(vis.has(pl.id)){ if(!map.hasLayer(m)) m.addTo(map);} else if(map.hasLayer(m)) map.removeLayer(m);
+  });
+  $('tb').innerHTML=rows.map(pl=>`
+    <tr class="${pl.np?'notpref':''}">
+      <td class="rank">${pl.rank}</td>
+      <td><div class="nrow"><span class="name" data-id="${pl.id}">${pl.n}</span>${pl.np?'<span class="np" title="This cluster is marked as not preferred">Not preferred</span>':''}<a class="ph" href="${pl.img}" target="_blank" title="Winter photos on Google Images">📷 Photos</a></div><div class="desc">${pl.dist}, ${ST[pl.st]} — ${pl.desc}</div></td>
+      <td><span class="tag" style="background:${CATS[pl.c].color}">${CATS[pl.c].label}</span></td>
+      <td>${pl.road}${pl.road>150?' <span title="Beyond 150 km" style="color:#b45309">⚠</span>':''}</td>
+      <td style="white-space:nowrap">${timeLabel(pl.hrs)}<div class="desc">~${pl.hrs} h</div></td>
+      <td><a href="#" class="clink" data-cl="${pl.cl}">${pl.cl}</a></td>
+      <td>${pl.p}</td>
+      <td>${pl.v}</td>
+      <td>${pl.u}</td>
+      <td style="white-space:nowrap">${safeTxt(pl.s)}</td>
+      <td title="${pl.walkNote}"><span class="walk w${pl.walk}">${WALK_LBL[pl.walk]}</span>${pl.walk>=2?`<div class="desc">${pl.walkNote}</div>`:''}</td>
+      <td>${crowdTxt(pl.cr)}<div class="desc">${pl.cr}/10</div></td>
+      <td><span class="score">${pl.score.toFixed(1)}</span><br><span class="bar" style="width:${pl.score*5}px"></span></td>
+      <td class="links"><a href="${pl.maps}" target="_blank">Maps</a><a href="${pl.dir}" target="_blank">Directions</a></td>
+    </tr>`).join('');
+  const within=rows.filter(r=>r.road<=150).length;
+  $('stat').textContent=`${rows.length} shown · ${within} within 150 km`;
+  saveSettings();
+}
+
+// ---------- Events ----------
+document.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{
+  const k=th.dataset.k;
+  if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=['score','p','v','u','s'].includes(k)?-1:1;}
+  render();
+}));
+['q','cat','maxkm','minsafe','time','walkf','inseason'].forEach(id=>$(id).addEventListener('input',render));
+FACTORS.forEach(f=>['on_'+f.k,f.k].forEach(id=>$(id).addEventListener('input',()=>{ $('preset').value=''; render(); })));
+$('preset').addEventListener('input',()=>{ applyPreset($('preset').value); render(); });
+$('reset').addEventListener('click',()=>{ resetAll(); render(); zoomCluster(); });
+$('tgFilters').addEventListener('click',e=>{ e.stopPropagation(); togglePanel('filtersPanel','tgFilters'); });
+$('tgRank').addEventListener('click',e=>{ e.stopPropagation(); togglePanel('rankPanel','tgRank'); });
+POPS.forEach(([p])=>$(p).addEventListener('click',e=>e.stopPropagation()));
+document.addEventListener('click',closePops);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePops(); });
+$('summary').addEventListener('click',e=>{
+  const k=e.target.dataset?.clear; if(!k) return;
+  if(k==='inseason') $(k).checked=false; else $(k).value=FILTER_DEFAULTS[k];
+  render(); if(k==='cluster') zoomCluster();
+});
+function zoomCluster(){
+  const cl=$('cluster').value;
+  const pts=PLACES.filter(p=>!cl||p.cl===cl).map(p=>[p.lat,p.lon]);
+  if(cl) pts.push([ORIGIN.lat,ORIGIN.lon]);
+  map.fitBounds(pts,{padding:[30,30],maxZoom:11});
+}
+$('cpills').addEventListener('click',e=>{
+  const b=e.target.closest('.cpill'); if(!b) return;
+  $('cluster').value=b.dataset.cl; render(); zoomCluster();
+  b.scrollIntoView&&$('cpills').querySelector('.cpill.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+});
+$('tb').addEventListener('click',e=>{
+  const c=e.target.closest('.clink');
+  if(c){ e.preventDefault(); $('cluster').value=c.dataset.cl; render(); zoomCluster(); return; }
+  const el=e.target.closest('.name'); if(!el) return;
+  const pl=PLACES[+el.dataset.id];
+  map.flyTo([pl.lat,pl.lon],11,{duration:.8});
+  markers[pl.id].openPopup();
+  document.getElementById('map').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('preset').value='balanced';
+loadSettings();
+render();
+if($('cluster').value) zoomCluster();
+
+</script>
+</body>
+</html>
